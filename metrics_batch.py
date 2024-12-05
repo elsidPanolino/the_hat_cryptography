@@ -7,12 +7,27 @@ from scipy.stats import chisquare
 from process import encrypt, decrypt
 from data import data_list
 from utils import remove_trailing_zeros
+import csv
 
 
 # Helper function to generate random strings for plaintext and keys
 def random_string(length):
     return ''.join(random.choices(string.ascii_letters + string.digits, k=length))
 
+# Function to alter some characters in a string
+def alternative_text(s, min_modifications=5, max_modifications=8):
+    if len(s) < max_modifications:
+        max_modifications = len(s)
+
+    num_modifications = random.randint(min_modifications, max_modifications)
+
+    s_list = list(s)
+
+    for _ in range(num_modifications):
+        index = random.randint(0, len(s) - 1)
+        s_list[index] = random.choice(string.ascii_letters + string.digits)
+
+    return ''.join(s_list)
 
 # Function to calculate entropy for hexadecimal pairs
 def calculate_entropy_hex(hex_data):
@@ -83,33 +98,37 @@ def calculate_correlation_hex(plaintext, ciphertext_hex):
     return correlation[0, 1]
 
 
-def binary_to_hex(binary_string):
+def binary_to_hex(binary_string, without_0 = False):
     binary_string = binary_string.replace(" ", "")
-    binary_string = binary_string.replace("00000000", "")
+    if without_0:
+        binary_string = binary_string.replace("00000000", "")
     binary_string = binary_string.zfill(len(binary_string) + (4 - len(binary_string) % 4) % 4)
     hex_string = hex(int(binary_string, 2))[2:]
     return hex_string.zfill(len(binary_string) // 4)
 
 # Function to run the tests and return average values
-def run_tests(num_tests=100):
+def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = False, Title = "test"):
+    print(Title)
     entropy_values = []
     avalanche_values = []
     chi_stats = []
     p_values = []
     correlation_values = []
     key_sensitivity_avalanche_values = []  # List to store key sensitivity avalanche effect
+    
+    combined_frequency = {}  # Dictionary to store aggregated frequencies
 
     for _ in range(num_tests):
         plaintext = random_string(random.randint(100, 128))  # Random plaintext
+        
         key = random_string(16)  # Random key of length 16
-        alt_key = random_string(16)  # Alternative key
+        alt_key = alternative_text(key, 5, 8)  # Alternative key
 
         ciphertext = remove_trailing_zeros(encrypt(plaintext, key, data_list))
-
         alt_ciphertext = remove_trailing_zeros(encrypt(plaintext, alt_key, data_list))
 
-        ciphertext_hex = binary_to_hex(ciphertext)
-        alt_ciphertext_hex = binary_to_hex(alt_ciphertext)
+        ciphertext_hex = binary_to_hex(ciphertext, without_0)
+        alt_ciphertext_hex = binary_to_hex(alt_ciphertext, without_0)
 
         # 1. Entropy calculation
         entropy = calculate_entropy_hex(ciphertext_hex)
@@ -131,6 +150,48 @@ def run_tests(num_tests=100):
         # 5. Key Sensitivity Avalanche Effect
         key_diff_avalanche = avalanche_effect(ciphertext_hex, alt_ciphertext_hex)
         key_sensitivity_avalanche_values.append(key_diff_avalanche)
+        
+        # Frequency analysis
+        freq = frequency_analysis(ciphertext_hex)
+        for pair, count in freq.items():
+            if pair in combined_frequency:
+                combined_frequency[pair] += count
+            else:
+                combined_frequency[pair] = count
+
+        print(f"Testing {_+1} out of {num_tests}", end="\r")
+
+    # Normalize frequencies
+    total_pairs = sum(combined_frequency.values())
+    normalized_frequency = {pair: count / total_pairs for pair, count in combined_frequency.items()}
+    
+
+    # Plot combined frequency analysis
+    if show_plots:
+        plt.figure(figsize=(12, 6))
+        plt.bar(normalized_frequency.keys(), normalized_frequency.values())
+        plt.xlabel('Hex Pairs')
+        plt.ylabel('Normalized Frequency')
+        plt.title(f'Combined Frequency Analysis of Ciphertext (Hex Pairs) {Title}')
+        plt.xticks(rotation=90)
+        plt.tight_layout()
+        # plt.show()
+        if save_file:
+            file_title = Title.replace(" ","_")
+            file_title = file_title.replace("_-_", "-")
+            file_path = f"frequency_analysis/{file_title}.png"
+            plt.savefig(file_path)
+            plt.close()
+            
+            csv_file = f"frequency_analysis/{file_title}.csv"
+            with open(csv_file, mode='w', newline='') as csv_file:
+                writer = csv.writer(csv_file)      
+                writer.writerow(["Key", "Value"])
+                for key, value in normalized_frequency.items():
+                    writer.writerow([key, value])
+        else:
+            plt.show()
+
 
     # Calculate averages
     avg_entropy = np.mean(entropy_values)
@@ -141,17 +202,17 @@ def run_tests(num_tests=100):
     avg_key_sensitivity_avalanche = np.mean(key_sensitivity_avalanche_values)  # Average key sensitivity avalanche
 
     # Print averages
-    print(f"Average Entropy: {avg_entropy}")
+    print(f"\nAverage Entropy: {avg_entropy}")
     print(f"Average Avalanche Effect: {avg_avalanche}%")
     print(f"Average Chi-Square Statistic: {avg_chi_stat}")
     print(f"Average p-value: {avg_p_value}")
     print(f"Average Plaintext-Ciphertext Correlation: {avg_correlation}")
-    print(f"Average Key Sensitivity Avalanche Effect: {avg_key_sensitivity_avalanche}%","\n")  # Print the average key sensitivity avalanche effect
+    print(f"Average Key Sensitivity Avalanche Effect: {avg_key_sensitivity_avalanche}%\n")
 
 
 # Main function to run the tests
 def main():
-    run_tests(num_tests=100)
+    run_tests(num_tests=100, show_plots=True)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ def random_string(length):
 
 invalid_counter = 0
 
-for i in range(100):
+for i in range(1000):
     # plaintext = random_string(random.randint(10, 20))
     plaintext = random_string(128)
     key = random_string(16) 
@@ -19,9 +19,10 @@ for i in range(100):
 
     message = binary_to_string(deciphertext)
     
-    print(plaintext, "\n", binary_to_string(ciphertext), "\n")
+    print(plaintext, " - ",key, "\n")
     if plaintext != message:
         print("Invalid")
         invalid_counter += 1
 
 print(invalid_counter)
+

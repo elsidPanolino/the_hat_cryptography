@@ -140,9 +140,12 @@ def reverse_transform(key_basis, data):
     return transformed_data
 
 
+one_distributor = "11110000"
+
 def encrypt(message, key, data):
     message_bin = string_to_binary(message).split(" ")
-    # message_bin = xor_bits(message_bin, ["01010101", "10101010"])
+    if len(one_distributor) > 1:
+        message_bin = xor_bits(message_bin, one_distributor,exclude_last=False)
     
     key_bin = string_to_binary(key).split(" ")
     
@@ -157,10 +160,7 @@ def encrypt(message, key, data):
     dict = write(data, xor)
     data = transform(key_basis[0], data)
     cipher_text = read(data, dict)
-        
-    
-    # graph_with_value(dict, "Encrypt")
-        
+                
     return cipher_text
 
 
@@ -181,7 +181,9 @@ def decrypt(cipher, key, data):
     original = remove_trailing_zeros(read(original_data, dict)).split(" ")
     
     xor = xor_bits(original, key_bin)
-    # xor = xor_bits(xor, ["01010101", "10101010"])
+    if len(one_distributor) > 1:
+        xor = xor_bits(xor, one_distributor, exclude_last=False)
     # xor = original
+    
     
     return ' '.join(xor)

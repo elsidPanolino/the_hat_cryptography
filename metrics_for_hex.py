@@ -7,6 +7,8 @@ from process import encrypt, decrypt
 from data import data_list
 from utils import remove_trailing_zeros
 
+from metrics_batch import random_string, alternative_text
+
 
 # Function to calculate entropy for hexadecimal pairs
 def calculate_entropy_hex(hex_data):
@@ -116,15 +118,15 @@ def binary_to_hex(binary_string):
 def main():
     # Input plain text, key, ciphertext, and alternative key/ciphertext
     # plaintext = input("Enter the plain text: ")
-    plaintext = 'VuHv99b6UrtFo2rDLCBc5X1qPqpVaxtF9cVYG3DMrNodOox9oLbVPh3CcO957XfZT5tLPj0zZDnYFnZ1XePHKT9tnZscQLCfJHuvIX8XOxWNLPlff9HHAQqg5dD1C3q9'
+    plaintext = random_string(128)
     
     # key = input("Enter the encryption key: ")
-    key = 'j2ALwDQyf5Ud7nvo'
+    key = random_string(16)
     
     ciphertext = remove_trailing_zeros(encrypt(plaintext, key, data_list))
     
     # alt_key = input("Enter the alternative encryption key: ")
-    alt_key = 'j2ALwDQyf5Udcnvo'
+    alt_key = alternative_text(key)
     
     alt_ciphertext = remove_trailing_zeros(encrypt(plaintext, alt_key, data_list))
     
@@ -155,24 +157,10 @@ def main():
     correlation = calculate_correlation_hex(plaintext, ciphertext_hex)
     print("Plaintext-Ciphertext Correlation:", correlation)
     
-    # Plot correlation
-    plt.figure()
-    plt.bar([1, 2], [correlation, 1 - correlation], tick_label=["Correlation", "Complement"])
-    plt.ylabel('Correlation Value')
-    plt.title('Plaintext-Ciphertext Correlation')
     
     # 6. Key Sensitivity Test
     key_diff_avalanche = avalanche_effect(ciphertext_hex, alt_ciphertext_hex)
     print(f"Key Sensitivity Avalanche Effect: {key_diff_avalanche:.2f}%")
-    
-    # Plot key sensitivity
-    plt.figure()
-    plt.bar([1], [key_diff_avalanche])
-    plt.ylabel('Avalanche Effect (%)')
-    plt.title('Key Sensitivity Avalanche Effect')
-    
-    # Show all plots
-    plt.show()
 
 
 if __name__ == "__main__":
