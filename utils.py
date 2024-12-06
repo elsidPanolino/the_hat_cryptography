@@ -28,6 +28,14 @@ def calculate_diffusion(input_bits):
     return diffusion_string
 
 
+def byte_to_enhanced_int(byte, max):
+    int_value = int(byte, 2)
+    int_value *= 31
+    int_value ^= 55
+    return int_value % max
+    
+
+
 def xor_bits(message, key, exclude_last=True):
     # Ensure the message is a list of binary strings
     if isinstance(message, str):

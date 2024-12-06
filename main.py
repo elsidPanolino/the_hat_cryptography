@@ -12,8 +12,8 @@ key = input("Enter key: ")
 print("Original message in binary:\n", string_to_binary(message))
 print("Original message: ", message, "\n")
 
-ciphertext = remove_trailing_zeros(encrypt(message, key, data_list))
-deciphertext = remove_trailing_zeros(decrypt(ciphertext, key, data_list))
+ciphertext = remove_trailing_zeros(encrypt(message, key))
+deciphertext = remove_trailing_zeros(decrypt(ciphertext, key))
 
 print("Ciphertext in binary: \n",ciphertext)
 print("Ciphered Hex: ",binary_to_hex(ciphertext),"\n\n")

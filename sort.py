@@ -357,3 +357,4 @@ def sort_data(data):
     sorted_data = sorted(data, key=get_position)
 
     return sorted_data
+

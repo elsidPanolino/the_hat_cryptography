@@ -5,7 +5,6 @@ from math import log2
 import matplotlib.pyplot as plt
 from scipy.stats import chisquare
 from process import encrypt, decrypt
-from data import data_list
 from utils import remove_trailing_zeros
 import csv
 
@@ -107,7 +106,7 @@ def binary_to_hex(binary_string, without_0 = False):
     return hex_string.zfill(len(binary_string) // 4)
 
 # Function to run the tests and return average values
-def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = False, Title = "test"):
+def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True, Title = "test"):
     print(Title)
     entropy_values = []
     avalanche_values = []
@@ -124,8 +123,8 @@ def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = Fals
         key = random_string(16)  # Random key of length 16
         alt_key = alternative_text(key, 5, 8)  # Alternative key
 
-        ciphertext = remove_trailing_zeros(encrypt(plaintext, key, data_list))
-        alt_ciphertext = remove_trailing_zeros(encrypt(plaintext, alt_key, data_list))
+        ciphertext = remove_trailing_zeros(encrypt(plaintext, key))
+        alt_ciphertext = remove_trailing_zeros(encrypt(plaintext, alt_key))
 
         ciphertext_hex = binary_to_hex(ciphertext, without_0)
         alt_ciphertext_hex = binary_to_hex(alt_ciphertext, without_0)
