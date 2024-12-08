@@ -106,7 +106,7 @@ def binary_to_hex(binary_string, without_0 = False):
     return hex_string.zfill(len(binary_string) // 4)
 
 # Function to run the tests and return average values
-def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True, Title = "test"):
+def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True, Title = "test_short"):
     print(Title)
     entropy_values = []
     avalanche_values = []
@@ -118,7 +118,7 @@ def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True
     combined_frequency = {}  # Dictionary to store aggregated frequencies
 
     for _ in range(num_tests):
-        plaintext = random_string(random.randint(100, 128))  # Random plaintext
+        plaintext = random_string(random.randint(10, 16))  # Random plaintext
         
         key = random_string(16)  # Random key of length 16
         alt_key = alternative_text(key, 5, 8)  # Alternative key

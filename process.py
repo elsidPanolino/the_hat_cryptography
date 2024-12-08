@@ -1,7 +1,7 @@
 from sort import sort_data
 from hat import translate, rotate, reflect
 from graph import graph_with_value, graph_with_coordinates, graph_hat
-from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int
+from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int, combine_key
 from data import data_list
 
 
@@ -40,16 +40,6 @@ def read(coordinates, index_value_dictionary):
         
             
     return message
-
-
-def combine_key(byte_list):
-    byte_values = [int(b, 2) for b in byte_list]
-    result = 0
-    for byte in byte_values:
-        result ^= byte
-        result = ((result << 3) & 0xFF) | (result >> 5)
-    
-    return bin(result)[2:].zfill(8)
 
 
 
@@ -167,7 +157,7 @@ def encrypt(message, key):
     data = transform(key_basis[0], data)
     cipher_text = read(data, dict)
                 
-    return cipher_text
+    return remove_trailing_zeros(cipher_text)
 
 
 def decrypt(cipher, key):
@@ -195,4 +185,4 @@ def decrypt(cipher, key):
     # xor = original
     
     
-    return ' '.join(xor)
+    return remove_trailing_zeros(' '.join(xor))

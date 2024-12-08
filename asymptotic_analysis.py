@@ -9,7 +9,9 @@ import matplotlib.pyplot as plt
 import csv
 from numpy.polynomial.polynomial import Polynomial
 
-key = "nUv2pkXTvBbJevEWitititjghfyrnghvuf"
+key = "nUv2pkXTvBbJevEW"
+plaintext_original = ''.join(random.choices(string.ascii_letters + string.digits, k=200))
+
 
 # Example encryption and decryption functions (you can replace these with your actual functions)
 def encrypt_test(plaintext):
@@ -25,9 +27,8 @@ def test_speed():
     decryption_times = []
 
     # Test with increasing lengths of plaintext
-    for length in range(1, 220):  # Change the range as needed
-        plaintext = ''.join(random.choices(string.ascii_letters + string.digits, k=length))
-        
+    for length in range(1, 200):  # Change the range as needed
+        plaintext = plaintext_original[0:length]
         # Measure encryption time
         start_time = time.time()
         encrypted_text = encrypt_test(plaintext)

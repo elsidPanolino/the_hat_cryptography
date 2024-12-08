@@ -85,3 +85,12 @@ def remove_trailing_zeros(binary_string):
     while parts and parts[-1] == "00000000":
         parts.pop()
     return " ".join(parts)
+
+def combine_key(byte_list):
+    byte_values = [int(b, 2) for b in byte_list]
+    result = 0
+    for byte in byte_values:
+        result ^= byte
+        result = ((result << 3) & 0xFF) | (result >> 5)
+    
+    return bin(result)[2:].zfill(8)
