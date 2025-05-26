@@ -4,6 +4,8 @@ from graph import graph_with_value, graph_with_coordinates, graph_hat
 from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int, combine_key
 from data import data_list
 
+graphE = False
+graphD = False
 
 def write(coordinates, bin):
     coordinates = sort_data(coordinates)
@@ -152,10 +154,14 @@ def encrypt(message, key):
     data_index = byte_to_enhanced_int(combined_key, len(data_list))
     data = data_list[data_index]
     # graph_hat(data, f"Tesselation {data_index}")
+    
             
     dict = write(data, xor)
     data = transform(key_basis[0], data)
     cipher_text = read(data, dict)
+    
+    if graphE:
+        graph_with_value(dict, "Encryption")
                 
     return remove_trailing_zeros(cipher_text)
 
@@ -176,6 +182,9 @@ def decrypt(cipher, key):
     data = transform(key_basis[0], data)
     dict = write(data, cipher_bin)
     
+    if graphD:
+        graph_with_value(dict, "Decryption")
+    
     data = reverse_transform(key_basis[0], data)
     original = remove_trailing_zeros(read(original_data, dict)).split(" ")
     
@@ -186,3 +195,9 @@ def decrypt(cipher, key):
     
     
     return remove_trailing_zeros(' '.join(xor))
+
+
+
+
+# This is the demonstration of encryption and dedcryption using THT, 
+# THT is a symmetric  2 way encryption it is using the same key to encrypt and to decrypt

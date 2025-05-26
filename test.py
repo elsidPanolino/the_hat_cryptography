@@ -1,4 +1,4 @@
-from process import encrypt, decrypt
+from process_previous import encrypt, decrypt
 from utils import binary_to_string, remove_trailing_zeros, byte_to_enhanced_int
 from data import data_list
 import random

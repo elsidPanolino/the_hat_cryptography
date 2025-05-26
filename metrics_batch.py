@@ -4,7 +4,7 @@ import string
 from math import log2
 import matplotlib.pyplot as plt
 from scipy.stats import chisquare
-from process import encrypt, decrypt
+from process_previous import encrypt, decrypt
 from utils import remove_trailing_zeros
 import csv
 
@@ -106,7 +106,7 @@ def binary_to_hex(binary_string, without_0 = False):
     return hex_string.zfill(len(binary_string) // 4)
 
 # Function to run the tests and return average values
-def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True, Title = "test_short"):
+def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True, Title = "Phase 1-Test 3", commonplaintext = ""):
     print(Title)
     entropy_values = []
     avalanche_values = []
@@ -118,7 +118,11 @@ def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True
     combined_frequency = {}  # Dictionary to store aggregated frequencies
 
     for _ in range(num_tests):
-        plaintext = random_string(random.randint(10, 16))  # Random plaintext
+        
+        if commonplaintext == "":
+            plaintext = random_string(random.randint(10, 16))  # Random plaintext
+        else:
+            plaintext = commonplaintext
         
         key = random_string(16)  # Random key of length 16
         alt_key = alternative_text(key, 5, 8)  # Alternative key
@@ -175,14 +179,15 @@ def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True
         plt.xticks(rotation=90)
         plt.tight_layout()
         # plt.show()
+        
         if save_file:
             file_title = Title.replace(" ","_")
             file_title = file_title.replace("_-_", "-")
-            file_path = f"frequency_analysis/{file_title}.png"
+            file_path = f"frequency_analysis_result/{file_title}.png"
             plt.savefig(file_path)
             plt.close()
             
-            csv_file = f"frequency_analysis/{file_title}.csv"
+            csv_file = f"frequency_analysis_result/{file_title}.csv"
             with open(csv_file, mode='w', newline='') as csv_file:
                 writer = csv.writer(csv_file)      
                 writer.writerow(["Key", "Value"])
@@ -207,11 +212,15 @@ def run_tests(num_tests=100, show_plots=True, without_0 = True, save_file = True
     print(f"Average p-value: {avg_p_value}")
     print(f"Average Plaintext-Ciphertext Correlation: {avg_correlation}")
     print(f"Average Key Sensitivity Avalanche Effect: {avg_key_sensitivity_avalanche}%\n")
+    print("")
 
 
 # Main function to run the tests
 def main():
-    run_tests(num_tests=100, show_plots=True)
+    run_tests(num_tests=100, show_plots=True, save_file = True, Title = "Phase 1-Test 1", commonplaintext="Hello World")
+    run_tests(num_tests=100, show_plots=True, save_file = True, Title = "Phase 1-Test 2", commonplaintext="Hello Maverick")
+    run_tests(num_tests=100, show_plots=True, save_file = True, Title = "Phase 1-Test 3", commonplaintext="PSU 2024-2025")
+    run_tests(num_tests=100, show_plots=True, save_file = True, Title = "Phase 1-Test 4", commonplaintext="The Hat")
 
 
 if __name__ == "__main__":

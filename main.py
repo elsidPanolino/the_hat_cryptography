@@ -18,11 +18,11 @@ ciphertext = encrypt(message, key)
 deciphertext = decrypt(ciphertext, key)
 
 print("Ciphertext in binary: \n",ciphertext)
-print("Ciphered Hex: ",binary_to_hex(ciphertext),"\n\n")
-print("Ciphered text: ",binary_to_string(ciphertext),"\n\n")
+print("Ciphered Hex: ", binary_to_hex(ciphertext),"\n\n")
+print("Ciphered text: ", binary_to_string(ciphertext),"\n\n")
 
 print("Deciphertext in binary: \n",deciphertext)
-print("Deciphered Hex: ",binary_to_hex(deciphertext))
-print("Deciphered text: ",binary_to_string(deciphertext))
+print("Deciphered Hex: ", binary_to_hex(deciphertext))
+print("Deciphered text: ", binary_to_string(deciphertext))
 
 

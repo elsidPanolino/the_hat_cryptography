@@ -1,7 +1,8 @@
 from sort import sort_data
 from hat import translate, rotate, reflect
 from graph import graph_with_value, graph_with_coordinates
-from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion
+from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int
+from data import data_list
 
 def write(coordinates, bin):
     coordinates = sort_data(coordinates)
@@ -140,12 +141,14 @@ def reverse_transform(key_basis, data):
     return transformed_data
 
 
-def encrypt(message, key, data):
+def encrypt(message, key):
     message_bin = string_to_binary(message).split(" ")
     key_bin = string_to_binary(key).split(" ")
     
     xor = xor_bits(message_bin, key_bin)
     key_basis = combine_key(key_bin)
+    
+    data = data_list[byte_to_enhanced_int(key_basis, len(data_list))]
             
     dict = write(data, xor)
     data = transform(key_basis, data)
@@ -159,12 +162,14 @@ def encrypt(message, key, data):
     return cipher_text
 
 
-def decrypt(cipher, key, data):
-    original_data = data
+def decrypt(cipher, key):
     cipher_bin = cipher.split(" ")
     key_bin = string_to_binary(key).split(" ")
     
     key_basis = combine_key(key_bin)
+    data = data_list[byte_to_enhanced_int(key_basis, len(data_list))]
+    
+    original_data = data
     
     data = transform(key_basis, data)
     dict = write(data, cipher_bin)
