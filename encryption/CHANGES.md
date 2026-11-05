@@ -9,7 +9,7 @@
 | `encrypt` rejects empty input, characters above 255, and a message ending in `\xf0` | Only for those inputs |
 | Removed unused `reverse_transform` and always-true checks | No |
 | Rewrote storage and reading around `Tessellation` | No, covered by `tests/fixtures/cipher_output.json` |
-| Added optional generated tilings with `source="generated"` | Only when selected |
+| Generated tilings became the default. `source="stored"` keeps the old tilings | Yes, unless `stored` is passed |
 
 `tests/fixtures/baseline.json` holds ciphertexts from before the fixes. `process_previous.py` keeps its original logic,
 and only its import paths changed.
@@ -20,9 +20,9 @@ Fixing these would change the cipher design:
 
 - `reflect()` is a no-op and is no longer called, because its default argument matches no branch.
 - The last message byte skips the key XOR.
-- In stored mode the key collapses to one byte to pick a tiling.
+- With `source="stored"`, the key collapses to one byte to pick a tiling.
 - The number of 1 bits is preserved, so it is visible in the ciphertext.
-- Generated mode hashes the full key, but only about 6,200 distinct tilings exist at level 5.
+- The default mode hashes the full key, but only about 6,200 distinct tilings exist at level 5.
 
 ## Data structures and algorithms
 
@@ -38,6 +38,11 @@ Fixing these would change the cipher design:
 
 Tests confirm no kite overlaps, the same 12 orientations found in `data.py`, and a normal-to-mirrored hat ratio of
 6.85, matching the theoretical golden ratio to the fourth power (6.854).
+
+## Browser app
+
+`app/hat_cipher_app.html` is a single offline page that runs the cipher in JavaScript. `tests/test_app.py` checks that
+its encryption, decryption and rejected messages match Python across both tiling modes.
 
 ## Tests, metrics and tools
 

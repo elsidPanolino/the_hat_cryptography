@@ -16,8 +16,8 @@ from tht import process_previous
 from analysis.metrics import bit_difference_percent, byte_counts, chi_square_uniform, cipher_bytes, entropy, flip_bit, frequency_correlation
 from tht.utils import binary_to_string
 
-GENERATED = SimpleNamespace(encrypt=partial(process.encrypt, source="generated"), decrypt=partial(process.decrypt, source="generated"))
-CIPHERS = {"current": process, "previous": process_previous, "generated": GENERATED}
+STORED = SimpleNamespace(encrypt=partial(process.encrypt, source="stored"), decrypt=partial(process.decrypt, source="stored"))
+CIPHERS = {"generated": process, "stored": STORED, "previous": process_previous}
 PLAINTEXTS = ["Hello World", "Hello Maverick", "PSU 2024-2025", "The Hat"]
 ALPHABET = string.ascii_letters + string.digits
 KEY_LENGTH = 16
@@ -88,7 +88,7 @@ def save_frequency(folder, number, counts):
 
 def main():
     parser = argparse.ArgumentParser(description="Measure cipher quality on the thesis test plaintexts.")
-    parser.add_argument("--cipher", choices=CIPHERS, default="current")
+    parser.add_argument("--cipher", choices=CIPHERS, default="generated")
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--runs", type=int, default=100)
     args = parser.parse_args()

@@ -8,10 +8,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from tht import process
-from tht.data import data_list
 from tht.sort import sort_data
-from tht.tessellation import Tessellation, rotation_for, shift_for
-from tht.utils import binary_to_string, calculate_diffusion, byte_to_enhanced_int, combine_key, string_to_binary, xor_bits
+from tht.tessellation import rotation_for, shift_for
+from tht.utils import binary_to_string, calculate_diffusion, combine_key, string_to_binary, xor_bits
 
 SAMPLES = [("The Hat", "aperiodic-tiling"), ("Hello World", "monotile-secret"), ("PSU 2024-2025", "hat-kite-spiral8")]
 
@@ -32,10 +31,8 @@ def trace(message, key):
     diffuser = calculate_diffusion(after_key)
     combined = combine_key(key_bin)
     basis = xor_bits(combined, diffuser, exclude_last=False)[0]
-    index = byte_to_enhanced_int(combined, len(data_list))
-    data = data_list[index]
-
-    tessellation = Tessellation(data)
+    tessellation = process.select_tessellation(key, key_bin, "generated")
+    data = tessellation.hats
     ones = tessellation.write(after_key)
     moved = tessellation.moved(basis).hats
     cipher = process.encrypt(message, key)
@@ -59,7 +56,7 @@ def trace(message, key):
     return {
         "message": message, "key": key, "messageBytes": message_bin, "afterMask": after_mask, "keyBytes": key_bin,
         "afterKey": after_key, "combined": combined, "ones": "".join(after_key).count("1"), "diffuser": diffuser,
-        "basis": basis, "tessellation": index, "shift": list(shift), "rotation": (rotation + 1) * 60,
+        "basis": basis, "shift": list(shift), "rotation": (rotation + 1) * 60,
         "extent": round(extent, 2), "kitesPerHat": 8, "hats": [[list(k) for k in data[i]] for i in keep],
         "movedHats": [[list(k) for k in moved[i]] for i in keep], "writeHats": write_hats, "readHats": read_hats,
         "cipher": cipher_bytes, "bits": [[*k, 1] for k in sorted(ones)],
@@ -74,7 +71,7 @@ def main():
     page = template.replace("/*TRACE*/[]", json.dumps(traces, separators=(",", ":")))
     (Path(__file__).parent / "how_it_works.html").write_text(page, encoding="utf-8")
     for t in traces:
-        print(t["message"], "tess", t["tessellation"], "basis", t["basis"], "shift", t["shift"], "rot", t["rotation"], "hats", len(t["hats"]), "readhats", len(t["readHats"]), "extent", t["extent"], "cover", t["kitesCovered"], "/", t["kitesTotal"])
+        print(t["message"], "basis", t["basis"], "shift", t["shift"], "rot", t["rotation"], "hats", len(t["hats"]), "readhats", len(t["readHats"]), "extent", t["extent"], "cover", t["kitesCovered"], "/", t["kitesTotal"])
 
 
 if __name__ == "__main__":

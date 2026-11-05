@@ -14,7 +14,7 @@ from tht.process import encrypt, decrypt
 
 KEY = "nUv2pkXTvBbJevEW"
 MAX_LENGTH = 199
-OUTPUT = Path(__file__).resolve().parent.parent / "results" / "current"
+OUTPUT = Path(__file__).resolve().parent.parent / "results" / "generated"
 
 
 def test_speed(plaintext):

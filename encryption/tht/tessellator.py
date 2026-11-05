@@ -322,5 +322,6 @@ def generate(seed, hat_count=575, level=DEFAULT_LEVEL):
     rng = random.Random(seed)
     full = generate_full(level)
     hats = recenter(full, int(rng.choice(interior_hats(level, hat_count))), rng.randrange(6))
-    nearest = np.argsort(np.hypot(*hat_centers(hats).T), kind="stable")[:hat_count]
+    # Rounding keeps tied distances in the same order in the browser app.
+    nearest = np.argsort(np.round(np.hypot(*hat_centers(hats).T), 6), kind="stable")[:hat_count]
     return [[tuple(kite) for kite in hat] for hat in hats[nearest].tolist()]

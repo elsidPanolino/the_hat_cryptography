@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hat Cipher Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: inputs on the left drive a live tiling instrument on the right. */
+:root {
+  --bg: #e9edf3; --surface: #f8fafc; --ink: #17233a; --muted: #55637a; --line: #c6d0dd;
+  --tile: #dbe3ec; --tile-edge: #9fb0c4; --one: #0d6e8c; --zero: #f8fafc; --move: #c0356b; --move-soft: #c0356b33;
+  --good: #1c7a4e; --bad: #b3362b;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --body: "Source Sans 3", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
+  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33;
+  --good: #5fd39a; --bad: #ff8c7f; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
+  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33;
+  --good: #5fd39a; --bad: #ff8c7f; color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--body); }
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
+h1 { font: 800 clamp(2rem, 5vw, 3rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 1.3rem/1.2 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 600 1.1rem/1.25 var(--display); margin: 0 0 4px; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); margin-top: 6px; }
+.layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.controls-panel { display: grid; gap: 16px; min-width: 0; }
+.panel { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+label { display: grid; gap: 3px; font-size: .92rem; font-weight: 600; min-width: 0; }
+input[type="text"], textarea, select { font: 400 .95rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--tile-edge); border-radius: 5px; padding: 7px 9px; width: 100%; box-sizing: border-box; min-width: 0; }
+textarea { resize: vertical; min-height: 66px; }
+textarea.mono, input.mono { font: 400 .84rem/1.45 var(--mono); }
+.hint { font-size: .86rem; color: var(--muted); font-weight: 400; }
+.inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--tile-edge); border-radius: 5px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--move); outline-offset: 2px; }
+.status { font-size: .93rem; font-weight: 600; min-height: 1.4em; overflow-wrap: anywhere; }
+.status.good { color: var(--good); }
+.status.bad { color: var(--bad); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 0; }
+.facts div { min-width: 0; }
+.facts dt { font-size: .82rem; color: var(--muted); }
+.facts dd { margin: 0; font: 600 .95rem var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.instrument { display: grid; gap: 12px; min-width: 0; }
+.view { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.canvas-side { display: grid; gap: 8px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 14px; height: 14px; border: 1px solid var(--tile-edge); background: var(--zero); }
+.swatch.one { background: var(--one); border-color: var(--one); }
+.swatch.move { background: transparent; border: 2px solid var(--move); }
+#timeline { width: 100%; accent-color: var(--move); margin: 0; }
+.field { display: inline-flex; grid-auto-flow: column; align-items: center; gap: 7px; font-size: .9rem; color: var(--muted); font-weight: 400; }
+.field select { width: auto; }
+.readout { display: grid; gap: 12px; min-width: 0; }
+.phase { font: 600 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--move); }
+.explain { display: grid; gap: 5px; }
+.rows { display: grid; gap: 9px; }
+.row { display: grid; gap: 2px; min-width: 0; }
+.row b { font: 600 .84rem var(--body); color: var(--muted); }
+.bytes { display: flex; flex-wrap: wrap; gap: 2px 6px; font: 400 .78rem/1.45 var(--mono); font-variant-numeric: tabular-nums; max-height: 11em; overflow-y: auto; }
+.bytes i { font-style: normal; }
+.bytes .dim { opacity: .38; }
+.bytes .on { color: var(--move); font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 2px 14px; font-size: .92rem; }
+.steps button { all: unset; cursor: pointer; display: block; width: 100%; padding: 3px 0; color: var(--muted); box-sizing: border-box; }
+.steps button:focus-visible { outline: 2px solid var(--move); }
+.steps button[aria-current="step"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--move); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; border-top: 1px solid var(--line); padding-top: 18px; }
+.notes p { font-size: .98rem; color: var(--muted); }
+@media (max-width: 1100px) { .view { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Hat Cipher Studio</h1>
+    <p class="lede">Type a message and a key, then watch your own bits travel across a hat tiling. Everything runs in this page, and nothing you type leaves your computer.</p>
+  </header>
+
+  <div class="layout">
+    <div class="controls-panel">
+      <form class="panel" id="encryptForm">
+        <h2>Encrypt</h2>
+        <label for="message">Message
+          <textarea id="message" maxlength="600">Hello World</textarea>
+        </label>
+        <div class="hint" id="messageCount"></div>
+        <div class="inline">
+          <label for="key">Key
+            <input id="key" class="mono" type="text" value="monotile-secret" autocomplete="off" spellcheck="false">
+          </label>
+          <button id="randomKey" type="button">Random key</button>
+        </div>
+        <label for="source">Tiling
+          <select id="source">
+            <option value="generated">Generated from your key</option>
+            <option value="stored">5 stored tilings (earlier results)</option>
+          </select>
+        </label>
+        <div class="buttons"><button class="primary" type="submit">Encrypt and show</button></div>
+        <div class="status" id="encryptStatus" role="status"></div>
+        <dl class="facts" id="facts" hidden>
+          <div><dt>Tiling</dt><dd id="factTiling"></dd></div>
+          <div><dt>Move</dt><dd id="factMove"></dd></div>
+          <div><dt>Ciphertext size</dt><dd id="factSize"></dd></div>
+          <div><dt>Count of 1s</dt><dd id="factOnes"></dd></div>
+          <div><dt>Always safe with this key</dt><dd id="factSafe"></dd></div>
+        </dl>
+      </form>
+
+      <form class="panel" id="decryptForm">
+        <h2>Decrypt</h2>
+        <label for="cipher">Ciphertext (hex)
+          <textarea id="cipher" class="mono" spellcheck="false"></textarea>
+        </label>
+        <div class="buttons">
+          <button id="copyCipher" type="button">Copy ciphertext</button>
+          <span class="hint" id="copyStatus" role="status"></span>
+        </div>
+        <label for="decryptKey">Key
+          <input id="decryptKey" class="mono" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="buttons"><button class="primary" type="submit">Decrypt and show</button></div>
+        <div class="status" id="decryptStatus" role="status"></div>
+        <label for="plain">Decrypted message
+          <textarea id="plain" readonly></textarea>
+        </label>
+      </form>
+
+      <section class="panel" aria-labelledby="sensitivityTitle">
+        <h2 id="sensitivityTitle">Test the cipher</h2>
+        <p class="hint">Change one bit, keep everything else the same, and compare the two ciphertexts.</p>
+        <div class="buttons">
+          <button id="flipKey" type="button">Flip a key bit</button>
+          <button id="flipMessage" type="button">Flip a message bit</button>
+          <button id="wrongKey" type="button">Try a wrong key</button>
+        </div>
+        <div class="status" id="testStatus" role="status"></div>
+      </section>
+    </div>
+
+    <section class="instrument" aria-label="Live walkthrough of the last run">
+      <div class="view">
+        <div class="canvas-side">
+          <canvas id="tiles" width="1000" height="900" role="img" aria-label="Hat tiling showing the current step for your message"></canvas>
+          <div class="legend">
+            <span><i class="swatch one"></i>Kite holding a 1</span>
+            <span><i class="swatch"></i>Kite holding a 0</span>
+            <span><i class="swatch move"></i>Moved tiling</span>
+          </div>
+          <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Walkthrough position">
+          <div class="buttons">
+            <button id="play" class="primary" type="button">Play</button>
+            <button id="prev" type="button">Previous</button>
+            <button id="next" type="button">Next</button>
+            <label class="field" for="speed">Speed
+              <select id="speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.8">Fast</option><option value="3">Very fast</option></select>
+            </label>
+          </div>
+        </div>
+        <div class="readout">
+          <div class="explain" aria-live="polite">
+            <div class="phase" id="phase"></div>
+            <h2 id="stepTitle"></h2>
+            <p id="stepText"></p>
+          </div>
+          <div class="rows" id="rows"></div>
+        </div>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+  </div>
+
+  <section class="notes" aria-label="About this cipher">
+    <div>
+      <h3>How decryption finds the move</h3>
+      <p>Moving the tiling only reorders bits, so the count of 1s stays the same. The receiver counts them, combines that count with the key, and rebuilds the same move.</p>
+    </div>
+    <div>
+      <h3>Why long messages can fail</h3>
+      <p>The moved tiling does not cover every kite. If a 1 would land outside it, encryption stops with an error, so a message is never silently damaged.</p>
+    </div>
+    <div>
+      <h3>Do not use this for real secrets</h3>
+      <p>This is a thesis prototype. A wrong key gives garbled text and no warning, the output is not statistically uniform, and the count of 1s is visible to anyone who sees the ciphertext.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+/*CORE*/
+</script>
+<script>
+const cipher = THT.create(/*DATA*/{});
+const canvas = document.getElementById("tiles");
+const ctx = canvas.getContext("2d");
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+const clamp = t => Math.max(0, Math.min(1, t));
+const hex = byte => byte.toString(16).toUpperCase().padStart(2, "0");
+const toHex = bytes => bytes.map(hex).join(" ");
+const printable = text => text.replace(/[\x00-\x1f\x7f-\x9f]/g, "·");
+const MAX_SHOWN = 80;
+
+const palette = {};
+function readPalette() {
+  const style = getComputedStyle(document.documentElement);
+  for (const name of ["surface", "ink", "muted", "tile", "tile-edge", "one", "zero", "move", "move-soft"]) palette[name] = style.getPropertyValue("--" + name).trim();
+}
+
+function addKite(path, [x, y, z]) {
+  THT.kitePolygon(x, y, z).forEach(([px, py], i) => { if (i === 0) path.moveTo(px, py); else path.lineTo(px, py); });
+  path.closePath();
+}
+function hatPath(hat, keep = () => true) {
+  const path = new Path2D();
+  hat.filter(keep).forEach(kite => addKite(path, kite));
+  return path;
+}
+
+// Builds the drawing data for a run: only hats near the action, to keep kites large enough to see.
+function buildScene(run) {
+  const isOne = kite => run.oneKites.has(THT.kiteId(...kite));
+  const distance = hat => Math.hypot(...THT.hatCenter(hat));
+  const ordered = run.tessellation.ordered, movedOrdered = run.moved.ordered;
+  const writeHats = ordered.slice(0, run.afterKey.length);
+  const readHats = movedOrdered.slice(0, run.cipher.length);
+  let extent = 3;
+  for (const hat of [...writeHats, ...readHats]) extent = Math.max(extent, distance(hat) + 1.6);
+  const near = run.tessellation.hats.filter((hat, i) => distance(hat) < extent + 2 || distance(run.moved.hats[i]) < extent + 2);
+  const tiling = new Path2D();
+  near.forEach(hat => hat.forEach(kite => addKite(tiling, kite)));
+  const zerosPath = new Path2D();
+  const onesPath = new Path2D();
+  writeHats.forEach(hat => hat.forEach(kite => addKite(isOne(kite) ? onesPath : zerosPath, kite)));
+  return {
+    extent, tiling, zerosPath, onesPath,
+    write: writeHats.map(hat => ({ outline: hatPath(hat), ones: hatPath(hat, isOne), zeros: hatPath(hat, kite => !isOne(kite)) })),
+    read: readHats.map(hat => ({ outline: hatPath(hat), ones: hatPath(hat, isOne) })),
+    allOnes: (() => { const path = new Path2D(); [...run.tessellation.hats, ...run.moved.hats].forEach(hat => hat.forEach(kite => { if (isOne(kite)) addKite(path, kite); })); return path; })(),
+  };
+}
+
+const moveLine = run => `shift (${run.shift[0]}, ${run.shift[1]}), rotate ${run.rotation}°`;
+const tilingName = run => run.source === "generated" ? "a tiling generated from the whole key" : `stored tiling ${run.tessellationIndex} of the 5 (numbered 0 to 4)`;
+
+const ENCRYPT_STEPS = [
+  { title: "Start with your message", ms: 2200, text: r => `"${printable(r.message).slice(0, 60)}" becomes ${r.messageBytes.length} bytes, one per character.`, rows: r => [["Message", r.messageBytes]], draw: drawEmpty },
+  { title: "Mask with 11110000", ms: 2200, text: () => "Every byte is XORed with one fixed byte, which flips its first four bits.", rows: r => [["After the mask", r.afterMask]], draw: drawEmpty },
+  { title: "Mix in your key", ms: 2600, text: r => `Each byte is XORed with your key, which repeats every ${r.keyBytes.length} characters. The last byte skips this step.`, rows: r => [["Key, repeated", r.afterKey.map((_, i) => r.keyBytes[i % r.keyBytes.length])], ["After the key", r.afterKey]], draw: drawEmpty },
+  { title: "Choose the tiling and the move", ms: 3800, text: r => `Your key selects ${tilingName(r)}. Your data has ${r.ones} ones, and combining that count with the key gives the move: ${moveLine(r)}.`, rows: r => [["Key combined into one byte", [r.combined]], [`Count of 1s (${r.ones}), scrambled`, [r.scrambled]], ["Key basis", [r.basis]]], draw: drawEmpty },
+  { title: "Write bits onto the hats", ms: 0, perByte: 240, text: () => "Each hat has 8 kites, so each hat stores one byte. Hats fill from the center outward.", rows: r => [["Bytes being written", r.afterKey]], cursor: "write", draw: drawWrite },
+  { title: "Move the tiling", ms: 4400, text: r => `The bits stay where they are. A copy of the tiling applies the move: ${moveLine(r)}.`, rows: r => [["Key basis", [r.basis]]], draw: drawMove },
+  { title: "Read through the moved hats", ms: 0, perByte: 200, text: () => "The moved hats are read from the center outward. Their kites cut across the original hats, so the bytes come out scrambled.", rows: r => [["Ciphertext", r.cipher, true]], cursor: "read", draw: drawRead },
+  { title: "Ciphertext ready", ms: 2600, text: r => `The ${r.messageBytes.length} byte message became ${r.cipher.length} bytes. Zero bytes appear where a moved hat holds no 1s. Now try decrypting it.`, rows: r => [["Ciphertext", r.cipher, true]], draw: drawFinished },
+];
+const DECRYPT_STEPS = [
+  { title: "Rebuild the move", ms: 3400, text: r => `The ciphertext has ${r.ones} ones. Combined with this key, that gives ${tilingName(r)} and the move: ${moveLine(r)}. A wrong key gives a different result here.`, rows: r => [["Ciphertext", r.cipher, true], ["Key basis", [r.basis]]], draw: drawEmpty },
+  { title: "Write into the moved hats", ms: 0, perByte: 200, text: () => "The ciphertext goes into the moved hats in the order it was read out.", rows: r => [["Ciphertext", r.cipher, true]], cursor: "read", draw: drawReadBack },
+  { title: "Read the original hats", ms: 0, perByte: 240, text: () => "The original hats are read from the center outward, which recovers the scrambled data from before the move.", rows: r => [["Bytes recovered", r.afterKey]], cursor: "write", draw: drawWriteBack },
+  { title: "Remove the key and the mask", ms: 3000, text: r => `XORing with the key and the mask again gives: "${printable(r.text).slice(0, 80)}"`, rows: r => [["After the key", r.afterMask], ["Decrypted bytes", r.plain]], draw: drawWriteBack, finished: true },
+];
+
+let run = null, scene = null, steps = [], total = 1, position = 0, playing = false, lastTime = 0, shown = -1, shownCount = -1, scale = 1;
+
+function stepsFor(result) {
+  const size = result.kind === "encrypt" ? result.afterKey.length : result.cipher.length;
+  return (result.kind === "encrypt" ? ENCRYPT_STEPS : DECRYPT_STEPS).map(step => ({ ...step, duration: step.ms || Math.max(2400, Math.min(9000, step.perByte * Math.max(size, result.cipher.length))) }));
+}
+
+function show(result) {
+  run = result;
+  scene = buildScene(result);
+  steps = stepsFor(result);
+  total = steps.reduce((sum, step) => sum + step.duration, 0);
+  position = 0;
+  shown = -1;
+  $("steps").replaceChildren(...steps.map((step, i) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${i + 1}. ${step.title}`;
+    button.addEventListener("click", () => goTo(i));
+    item.append(button);
+    return item;
+  }));
+  if (reduced) goTo(steps.length - 1); else { render(); setPlaying(true); }
+}
+
+function locate(pos) {
+  let elapsed = 0;
+  for (let i = 0; i < steps.length; i++) {
+    if (pos < elapsed + steps[i].duration || i === steps.length - 1) return { index: i, t: Math.min(1, (pos - elapsed) / steps[i].duration) };
+    elapsed += steps[i].duration;
+  }
+}
+
+function camera() {
+  const size = scene.extent * 2;
+  scale = Math.min(canvas.width, canvas.height) / size;
+  ctx.setTransform(scale, 0, 0, -scale, canvas.width / 2, canvas.height / 2);
+  ctx.lineJoin = "round";
+}
+function background() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = palette.surface;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  camera();
+  ctx.fillStyle = palette.tile;
+  ctx.fill(scene.tiling);
+  ctx.strokeStyle = palette["tile-edge"];
+  ctx.lineWidth = 0.7 / scale;
+  ctx.stroke(scene.tiling);
+}
+function fillPath(path, color) {
+  ctx.fillStyle = color;
+  ctx.fill(path);
+}
+function outline(path, color, width, area) {
+  if (area) fillPath(path, palette["move-soft"]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width / scale;
+  ctx.stroke(path);
+}
+function movedTiling(t, alpha) {
+  const shiftPart = ease(clamp(t / 0.5)), turnPart = ease(clamp((t - 0.5) / 0.5));
+  const dx = run.shift[0] * shiftPart;
+  const dy = (run.shift[0] * Math.sqrt(3) / 3 + run.shift[1] * 2 * Math.sqrt(3) / 3) * shiftPart;
+  ctx.save();
+  ctx.rotate(run.rotation * Math.PI / 180 * turnPart);
+  ctx.translate(dx, dy);
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = palette.move;
+  ctx.lineWidth = 0.9 / scale;
+  ctx.stroke(scene.tiling);
+  ctx.restore();
+}
+function written() {
+  fillPath(scene.zerosPath, palette.zero);
+  fillPath(scene.onesPath, palette.one);
+}
+
+function drawEmpty() { background(); }
+function drawWrite(t) {
+  background();
+  const count = Math.ceil(t * scene.write.length);
+  scene.write.slice(0, count).forEach(hat => { fillPath(hat.zeros, palette.zero); fillPath(hat.ones, palette.one); });
+  if (count) outline(scene.write[count - 1].outline, palette.ink, 2.5);
+}
+function drawMove(t) {
+  background();
+  written();
+  movedTiling(t, 0.75);
+}
+function drawRead(t) {
+  background();
+  written();
+  movedTiling(1, 0.3);
+  const count = Math.ceil(t * scene.read.length);
+  scene.read.slice(0, Math.max(0, count - 1)).forEach(hat => outline(hat.outline, palette.move, 1.1));
+  if (count) outline(scene.read[count - 1].outline, palette.move, 3, true);
+}
+function drawFinished() {
+  background();
+  written();
+  movedTiling(1, 0.3);
+  scene.read.forEach(hat => outline(hat.outline, palette.move, 1.1));
+}
+function drawReadBack(t) {
+  background();
+  movedTiling(1, 0.3);
+  const count = Math.ceil(t * scene.read.length);
+  scene.read.slice(0, count).forEach(hat => { fillPath(hat.ones, palette.one); outline(hat.outline, palette.move, 1.1); });
+  if (count) outline(scene.read[count - 1].outline, palette.move, 3, true);
+}
+function drawWriteBack(t, step) {
+  background();
+  fillPath(scene.allOnes, palette.one);
+  const count = step.finished ? scene.write.length : Math.ceil(t * scene.write.length);
+  scene.write.slice(0, count).forEach(hat => outline(hat.outline, palette.ink, 1.3));
+  if (count && !step.finished) outline(scene.write[count - 1].outline, palette.ink, 3);
+}
+
+function byteRow(label, bytes, useHex, active) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const title = document.createElement("b");
+  const compact = useHex || bytes.length > 24;
+  title.textContent = compact ? `${label} (hex)` : label;
+  const list = document.createElement("div");
+  list.className = "bytes";
+  bytes.slice(0, MAX_SHOWN).forEach((byte, i) => {
+    const item = document.createElement("i");
+    item.textContent = compact ? hex(byte) : THT.bitsOf(byte);
+    if (active !== null && i >= active) item.className = "dim";
+    if (active !== null && i === active - 1) item.className = "on";
+    list.append(item);
+  });
+  if (bytes.length > MAX_SHOWN) {
+    const more = document.createElement("i");
+    more.textContent = `and ${bytes.length - MAX_SHOWN} more`;
+    list.append(more);
+  }
+  row.append(title, list);
+  return row;
+}
+
+function renderReadout(index, t) {
+  const step = steps[index];
+  const list = step.rows(run);
+  const last = list.at(-1);
+  const count = step.cursor ? Math.ceil(t * last[1].length) : -1;
+  if (index === shown && count === shownCount) return;
+  if (index !== shown) {
+    $("phase").textContent = `${run.kind === "encrypt" ? "Encrypt" : "Decrypt"} · step ${index + 1} of ${steps.length}`;
+    $("stepTitle").textContent = step.title;
+    $("stepText").textContent = step.text(run);
+    document.querySelectorAll("#steps button").forEach((button, i) => { if (i === index) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current"); });
+  }
+  shown = index;
+  shownCount = count;
+  $("rows").replaceChildren(...list.map(([label, bytes, useHex], i) => byteRow(label, bytes, useHex, step.cursor && i === list.length - 1 ? count : null)));
+}
+
+function render() {
+  const { index, t } = locate(position);
+  steps[index].draw(t, steps[index]);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  renderReadout(index, t);
+  $("timeline").value = Math.round(position / total * 1000);
+}
+
+function tick(time) {
+  if (!playing) return;
+  position += (time - lastTime) * Number($("speed").value);
+  lastTime = time;
+  if (position >= total) { position = total; setPlaying(false); }
+  render();
+  if (playing) requestAnimationFrame(tick);
+}
+function setPlaying(next) {
+  playing = next;
+  $("play").textContent = next ? "Pause" : "Play";
+  if (next) {
+    if (position >= total) position = 0;
+    lastTime = performance.now();
+    requestAnimationFrame(tick);
+  }
+}
+const stepStart = index => steps.slice(0, index).reduce((sum, step) => sum + step.duration, 0);
+function goTo(index) {
+  setPlaying(false);
+  const target = Math.max(0, Math.min(steps.length - 1, index));
+  position = reduced ? stepStart(target) + steps[target].duration - 1 : stepStart(target);
+  render();
+}
+
+function setStatus(id, text, tone = "") {
+  $(id).textContent = text;
+  $(id).className = `status ${tone}`;
+}
+function parseHex(text) {
+  const clean = text.replace(/\s+/g, "");
+  if (!clean) throw new Error("Paste a ciphertext first, or encrypt a message above.");
+  if (!/^[0-9a-fA-F]+$/.test(clean) || clean.length % 2) throw new Error("The ciphertext must be pairs of hex digits, such as E0 D5 41.");
+  return clean.match(/../g).map(pair => parseInt(pair, 16));
+}
+function compare(first, second) {
+  const length = Math.max(first.length, second.length);
+  let changed = 0;
+  for (let i = 0; i < length; i++) changed += THT.popcount((first[i] ?? 0) ^ (second[i] ?? 0));
+  return { changed, percent: changed / (length * 8) * 100 };
+}
+const flipBit = (text, index, bit) => text.slice(0, index) + String.fromCharCode(text.charCodeAt(index) ^ (1 << bit)) + text.slice(index + 1);
+const randomIndex = limit => crypto.getRandomValues(new Uint32Array(1))[0] % limit;
+
+function updateCount() {
+  const length = $("message").value.length;
+  $("messageCount").textContent = `${length} character${length === 1 ? "" : "s"}. Very long messages fit only some keys.`;
+}
+
+function runEncrypt() {
+  setStatus("testStatus", "");
+  try {
+    const result = cipher.encrypt($("message").value, $("key").value, $("source").value);
+    $("cipher").value = toHex(result.cipher);
+    $("decryptKey").value = result.key;
+    $("plain").value = "";
+    setStatus("decryptStatus", "");
+    setStatus("encryptStatus", `Encrypted ${result.messageBytes.length} characters.`, "good");
+    $("factTiling").textContent = result.source === "generated" ? "Generated" : `Stored ${result.tessellationIndex}`;
+    $("factMove").textContent = `(${result.shift[0]}, ${result.shift[1]}) ${result.rotation}°`;
+    $("factSize").textContent = `${result.cipher.length} bytes`;
+    $("factOnes").textContent = result.ones;
+    $("factSafe").textContent = `${result.capacity} characters`;
+    $("facts").hidden = false;
+    show(result);
+    return result;
+  } catch (error) {
+    setStatus("encryptStatus", error.message, "bad");
+    return null;
+  }
+}
+
+function runDecrypt() {
+  try {
+    const result = cipher.decrypt(parseHex($("cipher").value), $("decryptKey").value, $("source").value);
+    $("plain").value = printable(result.text);
+    if (result.text === $("message").value) setStatus("decryptStatus", "This matches the original message.", "good");
+    else setStatus("decryptStatus", "This does not match the message above. The cipher cannot detect a wrong key by itself.", "bad");
+    show(result);
+  } catch (error) {
+    $("plain").value = "";
+    setStatus("decryptStatus", error.message, "bad");
+  }
+}
+
+function sensitivity(changeKey) {
+  const key = $("key").value, message = $("message").value, source = $("source").value;
+  try {
+    const base = cipher.encrypt(message, key, source);
+    const position = randomIndex(changeKey ? key.length : message.length), bit = randomIndex(7);
+    const other = changeKey ? cipher.encrypt(message, flipBit(key, position, bit), source) : cipher.encrypt(flipBit(message, position, bit), key, source);
+    const { changed, percent } = compare(base.cipher, other.cipher);
+    setStatus("testStatus", `Flipping bit ${bit} of ${changeKey ? "key" : "message"} character ${position + 1} changed ${changed} ciphertext bits, ${percent.toFixed(1)}% of the compared length.`);
+  } catch (error) {
+    setStatus("testStatus", `That change could not be encrypted: ${error.message}`, "bad");
+  }
+}
+
+$("encryptForm").addEventListener("submit", event => { event.preventDefault(); runEncrypt(); });
+$("decryptForm").addEventListener("submit", event => { event.preventDefault(); runDecrypt(); });
+$("message").addEventListener("input", updateCount);
+$("randomKey").addEventListener("click", () => {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  $("key").value = Array.from(crypto.getRandomValues(new Uint32Array(16)), value => alphabet[value % alphabet.length]).join("");
+});
+$("copyCipher").addEventListener("click", () => {
+  navigator.clipboard.writeText($("cipher").value).then(() => { $("copyStatus").textContent = "Copied."; }, () => { $("cipher").select(); $("copyStatus").textContent = "Press Ctrl+C to copy."; });
+});
+$("flipKey").addEventListener("click", () => sensitivity(true));
+$("flipMessage").addEventListener("click", () => sensitivity(false));
+$("wrongKey").addEventListener("click", () => {
+  if (!runEncrypt()) return;
+  const key = $("key").value;
+  $("decryptKey").value = flipBit(key, randomIndex(key.length), 0);
+  runDecrypt();
+  setStatus("testStatus", `Decrypted with "${printable($("decryptKey").value)}", which differs by one bit from the real key.`);
+});
+$("play").addEventListener("click", () => setPlaying(!playing));
+$("prev").addEventListener("click", () => goTo(locate(position).index - 1));
+$("next").addEventListener("click", () => goTo(locate(position).index + 1));
+$("timeline").addEventListener("input", event => { setPlaying(false); position = event.target.value / 1000 * total; render(); });
+function redraw() { readPalette(); shown = -1; render(); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+readPalette();
+updateCount();
+runEncrypt();
+</script>
+</body>
+</html>

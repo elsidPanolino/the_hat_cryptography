@@ -112,11 +112,11 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
     </div>
     <div>
       <h3>Message length depends on the key</h3>
-      <p>The moved tiling does not cover every kite. Across all 256 possible moves, the first 143 hats are always covered, so 143 bytes are always safe. Longer messages work for some keys, and encryption stops with an error if a 1 would be lost.</p>
+      <p>The moved tiling does not cover every kite, so very long messages fit only some keys. Encryption stops with an error if a 1 would be lost, which means a message is never silently damaged.</p>
     </div>
     <div>
       <h3>Limits of this design</h3>
-      <p>The count of 1s is visible in the ciphertext, and the default mode has only 5 tilings and 256 moves. The reflection step currently changes nothing. This is a thesis prototype, so it should not protect real data.</p>
+      <p>The count of 1s is visible in the ciphertext, and there are about 6,200 tilings and 256 moves, far fewer than a secure key space needs. The reflection step currently changes nothing. This is a thesis prototype, so it should not protect real data.</p>
     </div>
   </section>
 </main>
@@ -151,7 +151,7 @@ const STEPS = [
   { phase: "Encrypt", title: "Start with the message", ms: 2400, text: t => `"${t.message}" becomes ${t.messageBytes.length} bytes, one per character.`, rows: t => [["Message", t.messageBytes]] },
   { phase: "Encrypt", title: "Mask with 11110000", ms: 2400, text: () => "Every byte is XORed with one fixed byte, which flips its first four bits.", rows: t => [["After the mask", t.afterMask]] },
   { phase: "Encrypt", title: "Mix in the key", ms: 2800, text: t => `Each byte is XORed with the repeating key "${t.key}". The last byte skips this step.`, rows: t => [["Key", t.keyBytes.slice(0, t.afterKey.length)], ["After the key", t.afterKey]] },
-  { phase: "Encrypt", title: "Choose the tiling and the move", ms: 3800, text: t => `The key picks tessellation ${t.tessellation} from the 5 available (numbered 0 to 4). The ${t.ones} ones in the data combine with the key to give the move: shift (${t.shift[0]}, ${t.shift[1]}), then rotate ${t.rotation}°.`, rows: t => [["Combined key", [t.combined]], [`Count of 1s (${t.ones}) scrambled`, [t.diffuser]], ["Key basis", [t.basis]]] },
+  { phase: "Encrypt", title: "Choose the tiling and the move", ms: 3800, text: t => `The tessellator grows a tiling of ${t.hatCount} hats chosen by the whole key. The ${t.ones} ones in the data combine with the key to give the move: shift (${t.shift[0]}, ${t.shift[1]}), then rotate ${t.rotation}°.`, rows: t => [["Combined key", [t.combined]], [`Count of 1s (${t.ones}) scrambled`, [t.diffuser]], ["Key basis", [t.basis]]] },
   { phase: "Encrypt", title: "Write bits onto the hats", ms: 5200, text: t => `Each hat has 8 kites, so each hat stores one byte. Hats fill from the center outward. This tiling has ${t.hatCount} hats.`, rows: t => [["Bytes being written", t.afterKey]], cursor: "write" },
   { phase: "Encrypt", title: "Move the tiling", ms: 4600, text: t => `The bits stay where they are. A copy of the tiling shifts by (${t.shift[0]}, ${t.shift[1]}), then rotates ${t.rotation}° around the center.`, rows: t => [["Key basis", [t.basis]]] },
   { phase: "Encrypt", title: "Read through the moved hats", ms: 6400, text: () => "The moved hats are read from the center outward. Their 8 kites now cut across the original hats, so the bytes come out scrambled.", rows: t => [["Ciphertext", t.cipher]], cursor: "read", hexRow: true },

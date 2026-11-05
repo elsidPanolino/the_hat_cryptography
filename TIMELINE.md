@@ -6,8 +6,9 @@ Last updated: 2026-11-05
 
 | Area | Status |
 |---|---|
-| Encryption cipher | Working, with 100% round trips in the latest metrics and 63 tests passing |
-| Hat tessellator | Working and validated, but not yet the default for the cipher |
+| Encryption cipher | Working, with 100% round trips in the latest metrics and 67 tests passing |
+| Hat tessellator | Integrated as the cipher's default, and validated |
+| Interactive app | `encryption/app/hat_cipher_app.html`, works offline and matches Python in tests |
 | Results | Regenerated and reproducible |
 | Thesis text | Needs review against the new results |
 | Machine learning application | Idea stage, no code yet |
@@ -51,12 +52,15 @@ Last updated: 2026-11-05
 | Built the tessellator | Generates hat tilings in the project's coordinates |
 | Rewrote data structures | About 4 times faster, with identical ciphertext in the regression test |
 | Regenerated results | Summary in `encryption/results/SUMMARY.md` |
+| Built the tessellator animation | `encryption/animation/how_tessellator_works.html` |
+| Built the interactive app | Encrypts and decrypts typed messages and shows each step |
+| Integrated the tessellator | Generated tilings became the default, with stored tilings kept as an option |
 
 ## Key results so far
 
-- **Tilings:** about 6,200 available per key in generated mode, compared with 5 stored tilings.
+- **Tilings:** about 6,200 available to the default cipher, compared with 5 stored tilings.
 - **Speed:** one encrypt plus decrypt dropped from 37 ms to about 8-9 ms.
-- **Safe message size:** 143 bytes on stored tilings for every key.
+- **Safe message size:** 143 bytes guaranteed on stored tilings. Generated tilings had a lowest capacity of 209 bytes in a sample.
 - **Avalanche:** about 30%, below the ideal 50%.
 - **Uniformity:** all ciphers fail the corrected chi-square test.
 
@@ -67,7 +71,7 @@ No dates are set yet. Target dates can be added once the thesis deadline is know
 | Order | Task | Status |
 |---|---|---|
 | 1 | Review thesis text against `results/SUMMARY.md` | To do |
-| 2 | Decide whether generated tilings become the default | Needs decision |
+| 2 | Describe the integrated tessellator in the thesis | To do |
 | 3 | Push the `improvements` branch to GitHub | Needs approval |
 | 4 | Test the desktop app and tile generator by hand | To do |
 | 5 | Decide the known cipher weaknesses to fix or report | Needs decision |

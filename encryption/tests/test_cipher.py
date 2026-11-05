@@ -25,6 +25,10 @@ def round_trip(cipher, message, key):
     return binary_to_string(cipher.decrypt(cipher.encrypt(message, key), key))
 
 
+def stored_round_trip(message, key):
+    return binary_to_string(process.decrypt(process.encrypt(message, key, "stored"), key, "stored"))
+
+
 def key_for_tessellation(rng, index):
     while True:
         key = text(rng, 16)
@@ -46,7 +50,7 @@ def test_round_trip_on_every_tessellation(index):
     rng = random.Random(index)
     for _ in range(5):
         message, key = text(rng, 64), key_for_tessellation(rng, index)
-        assert round_trip(process, message, key) == message
+        assert stored_round_trip(message, key) == message
 
 
 @pytest.mark.parametrize("message", ["a\x00b", "\x00z", "\xe9 \xff!", "same same same"])
@@ -96,7 +100,7 @@ def test_143_bytes_fit_every_tessellation_and_move():
 
 def test_rewrite_keeps_ciphertext_identical():
     for case in OUTPUT:
-        assert process.encrypt(case["message"], case["key"]) == case["cipher"]
+        assert process.encrypt(case["message"], case["key"], "stored") == case["cipher"]
 
 
 @pytest.mark.parametrize("length", [1, 16, 64, 128])
@@ -110,6 +114,20 @@ def test_round_trip_on_generated_tessellations(length):
 def test_generated_tiling_depends_on_the_key():
     message = "Hello World"
     assert process.encrypt(message, "cIaAVLfFcfFIQIzq", "generated") != process.encrypt(message, "cIaAVLfFcfFIQIzr", "generated")
+
+
+def test_tessellator_is_the_default():
+    assert process.encrypt("Hello World", "key") == process.encrypt("Hello World", "key", "generated")
+
+
+def test_stored_tilings_still_round_trip():
+    ciphertext = process.encrypt("Hello World", "cIaAVLfFcfFIQIzq", "stored")
+    assert binary_to_string(process.decrypt(ciphertext, "cIaAVLfFcfFIQIzq", "stored")) == "Hello World"
+
+
+def test_unknown_source_is_rejected():
+    with pytest.raises(ValueError):
+        process.encrypt("Hello World", "key", "other")
 
 
 def test_previous_cipher_matches_baseline():
@@ -126,5 +144,5 @@ def test_current_cipher_changes_only_for_keys_with_dropped_shifts():
         basis = xor_bits(combine_key(key_bin), diffuser, exclude_last=False)[0]
         if "00" not in (basis[2:4], basis[4:6]):
             unchanged += 1
-            assert process.encrypt(case["message"], case["key"]) == case["cipher"]
+            assert process.encrypt(case["message"], case["key"], "stored") == case["cipher"]
     assert unchanged

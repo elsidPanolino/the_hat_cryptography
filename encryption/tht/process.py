@@ -19,6 +19,8 @@ def validate_input(message, key):
 
 
 def select_tessellation(key, key_bin, source):
+    if source not in ("generated", "stored"):
+        raise ValueError(f"Unknown tiling source: {source}")
     if source == "generated":
         return generated_tessellation(int.from_bytes(hashlib.sha256(key.encode("utf-8")).digest(), "big"))
     return STORED_TESSELLATIONS[byte_to_enhanced_int(combine_key(key_bin), len(STORED_TESSELLATIONS))]
@@ -28,7 +30,7 @@ def key_basis_for(data, key_bin):
     return xor_bits(combine_key(key_bin), calculate_diffusion(data), exclude_last=False)[0]
 
 
-def encrypt(message, key, source="stored"):
+def encrypt(message, key, source="generated"):
     validate_input(message, key)
     message_bin = xor_bits(string_to_binary(message).split(" "), one_distributor, exclude_last=False)
     key_bin = string_to_binary(key).split(" ")
@@ -45,7 +47,7 @@ def encrypt(message, key, source="stored"):
     return remove_trailing_zeros(cipher_text)
 
 
-def decrypt(cipher, key, source="stored"):
+def decrypt(cipher, key, source="generated"):
     cipher_bin = cipher.split(" ")
     key_bin = string_to_binary(key).split(" ")
 
