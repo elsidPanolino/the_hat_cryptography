@@ -1,5 +1,3 @@
-from graph import graph_1D_with_order
-
 def generatelayer(layer):
     initial = [(0, 0)]
     if layer == 0:

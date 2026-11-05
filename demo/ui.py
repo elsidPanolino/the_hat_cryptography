@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 import random
 import string
-from process import encrypt, decrypt
+from tht.process import encrypt, decrypt
 from tkinter import messagebox
 
 

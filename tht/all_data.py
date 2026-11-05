@@ -1,4 +1,4 @@
-from graph import graph_hat, graph_with_list_coordinates
+from tht.graph import graph_hat, graph_with_list_coordinates
 
 data_list = [
     [    

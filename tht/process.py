@@ -1,8 +1,8 @@
-from sort import sort_data
-from hat import translate, rotate, reflect
-from graph import graph_with_value, graph_with_coordinates, graph_hat
-from utils import string_to_binary, binary_to_string, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int, combine_key
-from data import data_list
+from tht.sort import sort_data
+from tht.hat import translate, rotate, reflect
+from tht.graph import graph_with_value
+from tht.utils import string_to_binary, xor_bits, remove_trailing_zeros, calculate_diffusion, byte_to_enhanced_int, combine_key
+from tht.data import data_list
 
 graphE = False
 graphD = False
@@ -24,7 +24,6 @@ def read(coordinates, index_value_dictionary):
     coordinates = sort_data(coordinates)
     for sublist in coordinates:
         sublist_message = ""
-        all_zeros = True
         
         for coord in sublist:
             bit_found = '0'
@@ -34,9 +33,6 @@ def read(coordinates, index_value_dictionary):
                     break
                     
             sublist_message += bit_found
-
-            if bit_found != '0':
-                all_zeros = False
 
         message += sublist_message + " "
         

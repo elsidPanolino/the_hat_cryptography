@@ -1,4 +1,4 @@
-from kite import z_limit
+from tht.kite import z_limit
 
 # TRANSFORMATION
 def translate(array, position=0):

@@ -7,10 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import process
-from data import data_list
-from sort import sort_data
-from utils import binary_to_string, calculate_diffusion, byte_to_enhanced_int, combine_key, string_to_binary, xor_bits
+from tht import process
+from tht.data import data_list
+from tht.sort import sort_data
+from tht.utils import binary_to_string, calculate_diffusion, byte_to_enhanced_int, combine_key, string_to_binary, xor_bits
 
 SAMPLES = [("The Hat", "aperiodic-tiling"), ("Hello World", "monotile-secret"), ("PSU 2024-2025", "hat-kite-spiral8")]
 MOVES = {1: (1, 0), 2: (0, 1), 3: (-1, 1), 4: (-1, 0), 5: (0, -1), 6: (1, -1)}

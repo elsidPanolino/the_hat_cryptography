@@ -1,7 +1,7 @@
 import sys
 
-from process import encrypt, decrypt
-from utils import binary_to_string, string_to_binary, binary_to_hex
+from tht.process import encrypt, decrypt
+from tht.utils import binary_to_string, string_to_binary, binary_to_hex
 
 # Ciphertext contains characters the default Windows console encoding cannot print.
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
