@@ -5,6 +5,7 @@ tiling, then reads them back through a moved copy of that tiling. It is a resear
 data. See `results/SUMMARY.md` for measured results.
 
 Open `animation/how_it_works.html` in a browser to watch encryption and decryption step by step.
+Open `animation/how_tessellator_works.html` to watch a hat tiling being generated.
 
 ## Setup
 
@@ -28,7 +29,9 @@ Run every command below from this `encryption` folder.
 | Run the tests | `python -m pytest tests` |
 | Measure cipher quality | `python -m analysis.metrics_batch --cipher current --seed 1` |
 | Measure speed | `python -m analysis.benchmark` |
-| Rebuild the animation | `python animation/build_trace.py` |
+| Rebuild the cipher animation | `python animation/build_trace.py` |
+| Rebuild the tessellator animation | `python animation/build_tessellator_trace.py` |
+| Draw generated tilings | `python -m analysis.plot_tessellation` |
 
 `--cipher` accepts `current`, `previous` or `generated`.
 
