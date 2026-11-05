@@ -8,11 +8,13 @@ import pytest
 from tht import process
 from tht import process_previous
 from tht.data import data_list
-from tht.sort import sort_data
+from tht.tessellation import Tessellation
 from tht.utils import binary_to_string, byte_to_enhanced_int, calculate_diffusion, combine_key, string_to_binary, xor_bits
 
 ALPHABET = string.ascii_letters + string.digits
-BASELINE = json.loads((Path(__file__).parent / "fixtures" / "baseline.json").read_text(encoding="utf-8"))
+FIXTURES = Path(__file__).parent / "fixtures"
+BASELINE = json.loads((FIXTURES / "baseline.json").read_text(encoding="utf-8"))
+OUTPUT = json.loads((FIXTURES / "cipher_output.json").read_text(encoding="utf-8"))
 
 
 def text(rng, length):
@@ -86,13 +88,28 @@ def test_every_accepted_long_message_round_trips():
 
 def test_143_bytes_fit_every_tessellation_and_move():
     capacities = []
-    for data in data_list:
-        hats = sort_data(data)
-        for basis in range(256):
-            covered = {kite for hat in process.transform(f"{basis:08b}", data) for kite in hat}
-            capacity = next((i for i, hat in enumerate(hats) if not all(kite in covered for kite in hat)), len(hats))
-            capacities.append(capacity)
+    for hats in data_list:
+        tessellation = Tessellation(hats)
+        capacities += [tessellation.covered_hats(tessellation.moved(f"{basis:08b}")) for basis in range(256)]
     assert min(capacities) == 143
+
+
+def test_rewrite_keeps_ciphertext_identical():
+    for case in OUTPUT:
+        assert process.encrypt(case["message"], case["key"]) == case["cipher"]
+
+
+@pytest.mark.parametrize("length", [1, 16, 64, 128])
+def test_round_trip_on_generated_tessellations(length):
+    rng = random.Random(length)
+    for _ in range(25):
+        message, key = text(rng, length), text(rng, 16)
+        assert binary_to_string(process.decrypt(process.encrypt(message, key, "generated"), key, "generated")) == message
+
+
+def test_generated_tiling_depends_on_the_key():
+    message = "Hello World"
+    assert process.encrypt(message, "cIaAVLfFcfFIQIzq", "generated") != process.encrypt(message, "cIaAVLfFcfFIQIzr", "generated")
 
 
 def test_previous_cipher_matches_baseline():

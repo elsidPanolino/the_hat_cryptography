@@ -2,7 +2,9 @@ import argparse
 import csv
 import random
 import string
+from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 
 import matplotlib
 matplotlib.use("Agg")
@@ -14,7 +16,8 @@ from tht import process_previous
 from analysis.metrics import bit_difference_percent, byte_counts, chi_square_uniform, cipher_bytes, entropy, flip_bit, frequency_correlation
 from tht.utils import binary_to_string
 
-CIPHERS = {"current": process, "previous": process_previous}
+GENERATED = SimpleNamespace(encrypt=partial(process.encrypt, source="generated"), decrypt=partial(process.decrypt, source="generated"))
+CIPHERS = {"current": process, "previous": process_previous, "generated": GENERATED}
 PLAINTEXTS = ["Hello World", "Hello Maverick", "PSU 2024-2025", "The Hat"]
 ALPHABET = string.ascii_letters + string.digits
 KEY_LENGTH = 16

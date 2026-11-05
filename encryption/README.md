@@ -1,65 +1,82 @@
-# Install and Activate the Environment
+# THT: encryption with hat tilings
 
-## Create a Virtual Environment
+THT is a symmetric thesis cipher built on the hat aperiodic monotile. It stores message bits on the kites of a hat
+tiling, then reads them back through a moved copy of that tiling. It is a research prototype and should not protect real
+data. See `results/SUMMARY.md` for measured results.
+
+Open `animation/how_it_works.html` in a browser to watch encryption and decryption step by step.
+
+## Setup
+
+Run these from the repository root:
+
 ```bash
 python -m venv env
-```
-
-## Install Requirements
-```bash
-pip install -r requirements.txt
-```
-
-## Activate the Environment
-```bash
 .\env\Scripts\activate
+pip install -r encryption\requirements.txt
+cd encryption
 ```
 
----
+Run every command below from this `encryption` folder.
 
-# Files and Functions
+## Commands
 
-## `process.py`
-Includes encryption and decryption functions.  
-Also includes subprocesses such as:
-- `read`
-- `write`
-- `transform`
-- `reverse_transform`
+| Task | Command |
+|---|---|
+| Run the demo | `python -m demo.main` |
+| Open the desktop app | `python -m demo.ui` |
+| Run the tests | `python -m pytest tests` |
+| Measure cipher quality | `python -m analysis.metrics_batch --cipher current --seed 1` |
+| Measure speed | `python -m analysis.benchmark` |
+| Rebuild the animation | `python animation/build_trace.py` |
 
-## `utils.py`
-Functions for processing strings and binaries, including:
-- Logical functions  
-- Arithmetic functions  
-- String and binary conversions  
-- String and binary operations  
+`--cipher` accepts `current`, `previous` or `generated`.
 
-## `sort.py`
-Sorts the hats, prioritizing the kite with the innermost coordinates.
+## Using generated tilings
 
-## `main.py`
-Uses various functions to encrypt and decrypt specific texts.
+Stored tilings are the default, so existing results stay comparable. Pass `source="generated"` to use a tiling built
+from the whole key:
 
-## `ui.py`
-Encrypts and decrypts messages from the user through an interface.
+```python
+from tht.process import encrypt, decrypt
 
-## `data.py`
-Contains a list of predetermined coordinates of the tessellated hats.
+cipher = encrypt("Hello World", "my secret key", source="generated")
+plain_bits = decrypt(cipher, "my secret key", source="generated")
+```
 
-## `graph.py`
-Contains functions to graph hats, kites, and their values.
+To generate a tiling directly:
 
-## `hat.py`
-Provides transformation functions for the hat to determine new coordinates when it undergoes different transformations.
+```python
+from tht.tessellator import generate
 
-## `kite.py`
-Generates the coordinates of the kite's points based on the given coordinates in the polykite grid.
+hats = generate(seed=123, hat_count=575)
+```
 
-## `metrics.py`
-Functions to determine the quality of the cipher.
+## Folders
 
-## `metrics_batch.py`
-Utilizes `metrics.py` functions to test across multiple data inputs.
+| Folder | Contents |
+|---|---|
+| `tht/` | Cipher, tiling generator, tile geometry and stored tile data |
+| `analysis/` | Quality metrics and speed benchmark |
+| `demo/` | Command-line demo and desktop app |
+| `tests/` | Test suite and recorded ciphertexts |
+| `animation/` | Animated explanation and the script that builds it from real cipher runs |
+| `results/` | Current results, with older results in `results/legacy` |
+| `tools/tile_generator/` | Original manual hat editor. Run it from inside its own folder |
+| `licenses/` | Licence for the ported tiling rules |
 
-## `benchmark.py`
-Measures the algorithm's speed across different input sizes using benchmarking.
+## Main files in `tht/`
+
+| File | Purpose |
+|---|---|
+| `process.py` | Current encrypt and decrypt |
+| `process_previous.py` | Phase 1 cipher, kept to reproduce earlier results |
+| `tessellation.py` | `Tessellation` class: reading order, key moves, writing and reading bits |
+| `tessellator.py` | Generates hat tilings by metatile substitution |
+| `hat.py`, `kite.py` | Hat transformations and kite geometry |
+| `sort.py` | Center-outward hat order |
+| `utils.py` | Binary and XOR helpers |
+| `data.py`, `all_data.py` | Stored tilings |
+| `graph.py` | Plotting helpers |
+
+See `CHANGES.md` for what changed from the original project.
