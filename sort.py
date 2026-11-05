@@ -103,25 +103,6 @@ def generate_basis(layer_to_graph = 10):
     return sort_basis
                  
 
-# def sort_data(data):
-#     basis = generate_basis()
-#     sorted_list = []
-#     for i in basis:
-#         for j in data:
-#             if i in j:
-#                 sorted_list.append(j)
-#                 for k in j:
-#                     basis.remove(k)
-#                 break
-#     return(sorted_list)
-
-# def sort_data(target_list):
-#     basis_list = generate_basis(6)
-#     print("basis: ",basis_list)
-#     print("\ntarget: ", target_list)
-#     position_map = {value: index for index, value in enumerate(basis_list)}
-#     sorted_target = sorted(target_list, key=lambda pair: (position_map[pair[0]], position_map[pair[1]]))
-#     return sorted_target
 BASIS_FOR_10_LAYERS = [
     (0, 0, 0), (0, 0, 1), (0, 0, 2), (0, 0, 3), (0, 0, 4), (0, 0, 5), (1, 0, 4), (1, 0, 3), 
     (0, 1, 5), (0, 1, 4), (-1, 1, 0), (-1, 1, 5), (-1, 0, 1), (-1, 0, 0), (0, -1, 2), (0, -1, 1), 
@@ -329,20 +310,7 @@ BASIS_FOR_10_LAYERS = [
     (9, -1, 0), (9, -1, 1),
     ]
 
-# def sort_data(data):
-#     basis = set(BASIS_FOR_10_LAYERS)
-#     sorted_list = []
-#     remaining_data = data[:]
-
-#     for element in generate_basis():
-#         for sublist in remaining_data:
-#             if element in sublist:
-#                 sorted_list.append(sublist)
-#                 basis.difference_update(sublist)
-#                 remaining_data.remove(sublist)
-#                 break
             
-#     return sorted_list
 
 
 def sort_data(data):

@@ -4581,8 +4581,9 @@ data_list = [
 ]
 
 
-i = 8
-graph_hat(data_list[i], f"{i}")
+if __name__ == "__main__":
+    i = 8
+    graph_hat(data_list[i], f"{i}")
 
 
 # passed data 0 2 4 7

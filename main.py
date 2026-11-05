@@ -1,6 +1,10 @@
+import sys
+
 from process import encrypt, decrypt
-from utils import binary_to_string, remove_trailing_zeros, string_to_binary, binary_to_hex
-from data import data_list
+from utils import binary_to_string, string_to_binary, binary_to_hex
+
+# Ciphertext contains characters the default Windows console encoding cannot print.
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 # message  = "Elsid Rick L Panolino"

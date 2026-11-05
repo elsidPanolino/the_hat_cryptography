@@ -1,25 +1,5 @@
 from kite import z_limit
 
-class Hat:
-    def __init__(self, head, is_flipped = False):
-        self.head = head
-        self.is_flipped = is_flipped
-        
-    def getKites(self):
-        kites = [self.head]
-        if not self.is_flipped:
-            kites.append([self.head[0],self.head[1],z_limit(self.head[2]+1)])
-            
-    def generate_hat(kite, position):
-        hat_list = []
-        if position == 0:
-            hat_list.append(kite)
-            hat_list.append((kite[0], kite[1], z_limit(kite[2]+1)))
-            hat_list.append((kite[0], kite[1], z_limit(kite[2]+2)))
-            hat_list.append((kite[0], kite[1], z_limit(kite[2]+3)))
-
-        
-            
 # TRANSFORMATION
 def translate(array, position=0):
     
@@ -62,10 +42,6 @@ def translate(array, position=0):
         result.append(new_sublist)
     return result
 
-
-def rotate(array, angle):
-    for i in array:
-        pass
 
 def reflect(array, direction = "horizontal"):
     result = []
