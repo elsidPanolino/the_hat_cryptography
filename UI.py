@@ -96,7 +96,11 @@ class EncryptionApp:
         if not plaintext or not key:
             return
 
-        binary_ciphertext = encrypt(plaintext, key)
+        try:
+            binary_ciphertext = encrypt(plaintext, key)
+        except ValueError as e:
+            messagebox.showerror("Encryption Error", str(e))
+            return
 
         if self.encryption_format.get() == "text":
             ciphertext = "".join(chr(int(b, 2)) for b in binary_ciphertext.split())

@@ -61,7 +61,7 @@ def transform(key_basis, data):
         transformed_data = translate(transformed_data,4)
         
     if key_basis[2:4] == '00':
-        translate(transformed_data,2)
+        transformed_data = translate(transformed_data,2)
     elif key_basis[2:4] == '01':
         transformed_data = translate(transformed_data,2)
         transformed_data = translate(transformed_data,2)
@@ -72,7 +72,7 @@ def transform(key_basis, data):
         transformed_data = translate(transformed_data,5)
         
     if key_basis[4:6] == '00':
-        translate(transformed_data,3)
+        transformed_data = translate(transformed_data,3)
     elif key_basis[4:6] == '01':
         transformed_data = translate(transformed_data,3)
         transformed_data = translate(transformed_data,3)
@@ -89,57 +89,22 @@ def transform(key_basis, data):
     
 
 
-def reverse_transform(key_basis, data):
-    transformed_data = data
-        
-    if key_basis[0:2] == '00':
-        transformed_data = translate(transformed_data,4)
-    elif key_basis[0:2] == '01':
-        transformed_data = translate(transformed_data,4)
-        transformed_data = translate(transformed_data,4)
-    elif key_basis[0:2] == '10':
-        transformed_data = translate(transformed_data,1)
-    elif key_basis[0:2] == '11':
-        transformed_data = translate(transformed_data,1)
-        transformed_data = translate(transformed_data,1)
-        
-    if key_basis[2:4] == '00':
-        transformed_data = translate(transformed_data,5)
-    elif key_basis[2:4] == '01':
-        transformed_data = translate(transformed_data,5)
-        transformed_data = translate(transformed_data,5)
-    elif key_basis[2:4] == '10':
-        transformed_data = translate(transformed_data,2)
-    elif key_basis[2:4] == '11':
-        transformed_data = translate(transformed_data,2)
-        transformed_data = translate(transformed_data,2)
-        
-    if key_basis[4:6] == '00':
-        transformed_data = translate(transformed_data,6)
-    elif key_basis[4:6] == '01':
-        transformed_data = translate(transformed_data,6)
-        transformed_data = translate(transformed_data,6)
-    elif key_basis[4:6] == '10':
-        transformed_data = translate(transformed_data,3)
-    elif key_basis[4:6] == '11':
-        transformed_data = translate(transformed_data,3)
-        transformed_data = translate(transformed_data,3)
-        
-        
-    rotation = 6 - (int(key_basis, 2) + int(key_basis[6:8], 2))%5
-    transformed_data = rotate(transformed_data, rotation)
-    
-    transformed_data = reflect(transformed_data)
-
-    return transformed_data
-
-
 one_distributor = "11110000"
 
+def validate_input(message, key):
+    if not message or not key:
+        raise ValueError("Message and key must not be empty.")
+    if any(ord(char) > 255 for char in message + key):
+        raise ValueError("Message and key can only use characters up to code 255.")
+    if ord(message[-1]) == int(one_distributor, 2):
+        # This last byte becomes 00000000, which decrypt treats as padding.
+        raise ValueError(f"A message cannot end with {chr(int(one_distributor, 2))!r}.")
+
+
 def encrypt(message, key):
+    validate_input(message, key)
     message_bin = string_to_binary(message).split(" ")
-    if len(one_distributor) > 1:
-        message_bin = xor_bits(message_bin, one_distributor,exclude_last=False)
+    message_bin = xor_bits(message_bin, one_distributor, exclude_last=False)
     
     key_bin = string_to_binary(key).split(" ")
     
@@ -159,6 +124,10 @@ def encrypt(message, key):
     dict = write(data, xor)
     data = transform(key_basis[0], data)
     cipher_text = read(data, dict)
+    
+    # Every 1 bit must land on a kite the moved tessellation still covers.
+    if cipher_text.count("1") != sum(byte.count("1") for byte in xor):
+        raise ValueError("Message is too long for this key.")
     
     if graphE:
         graph_with_value(dict, "Encryption")
@@ -185,12 +154,10 @@ def decrypt(cipher, key):
     if graphD:
         graph_with_value(dict, "Decryption")
     
-    data = reverse_transform(key_basis[0], data)
     original = remove_trailing_zeros(read(original_data, dict)).split(" ")
     
     xor = xor_bits(original, key_bin)
-    if len(one_distributor) > 1:
-        xor = xor_bits(xor, one_distributor, exclude_last=False)
+    xor = xor_bits(xor, one_distributor, exclude_last=False)
     # xor = original
     
     
