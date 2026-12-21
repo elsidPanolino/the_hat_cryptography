@@ -1,5 +1,9 @@
 # Changes from Thesis_clean
 
+The original thesis code was written by the authors. In 2026 the project was rebuilt with the help of
+[Claude](https://claude.ai), Anthropic's AI assistant, using [Claude Code](https://claude.com/claude-code). This file
+lists what changed in that rebuild.
+
 ## Cipher behaviour
 
 | Change | Ciphertext changes? |

@@ -91,7 +91,7 @@ footer { border-top: 1px solid var(--ink); padding-top: 12px; color: var(--muted
   <header>
     <h1>Hiding messages in a pattern that never repeats</h1>
     <p class="lede">THT, the Tessellated Hat Transform, is a thesis cipher. It turns a message into 0s and 1s, writes them onto a floor of identical tiles, shifts and turns a copy of that floor, and reads the bits back through the copy. Only someone with the same key can undo the move.</p>
-    <p class="thesis-cite">From the thesis <a href="docs/thesis.pdf"><i>The Hat: Aperiodic Einstein Monotile as Basis for Cryptography</i></a> by J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025. This site shows the cipher as improved since then; see <a href="#references">what changed</a>. The 2026 rebuild, including this website, was made with the help of <a href="https://claude.ai">Claude</a>, Anthropic's AI assistant.</p>
+    <p class="thesis-cite">From the thesis <a href="docs/thesis.pdf"><i>The Hat: Aperiodic Einstein Monotile as Basis for Cryptography</i></a> by J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025. This site shows the cipher as improved since then; see <a href="#changes">what changed</a>. The 2026 rebuild, including this website, was made with the help of <a href="https://claude.ai">Claude</a>, Anthropic's AI assistant.</p>
     <p class="warning">This is a research prototype for a thesis. It has known weaknesses and should not be used to protect real data.</p>
   </header>
 
@@ -192,8 +192,8 @@ footer { border-top: 1px solid var(--ink); padding-top: 12px; color: var(--muted
     <h2 id="references">References</h2>
     <h3>Cite this thesis</h3>
     <p class="thesis-ref">J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. <i>The Hat: Aperiodic Einstein Monotile as Basis for Cryptography.</i> Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025. <a href="docs/thesis.pdf">PDF, public copy</a>. The public copy leaves out signed university forms, the authors' curricula vitae and the source code listings in Appendices A and B.</p>
+    <h3 id="changes">What changed since the thesis</h3>
     <p>Since the thesis, the cipher was rebuilt: tilings are now generated from the key, a lost-bit check and a trailing-zero bug were fixed, and the results were remeasured. The project's CHANGES.md lists every change.</p>
-    <h3>Built with Claude</h3>
     <p>The original thesis code was written by the authors. In 2026 the project was rebuilt with the help of <a href="https://claude.ai">Claude</a>, Anthropic's AI assistant, using <a href="https://claude.com/claude-code">Claude Code</a>. That work reviewed and fixed the cipher, corrected the metrics and tests, added the hat tiling generator, and built the browser app, the animations and this website.</p>
     <h3>Works cited</h3>
     <p>Tilings [1-8], then cryptography and testing [9-12]. The ported hatviz code keeps its BSD licence, reproduced in <a href="licenses/hatviz.txt">licenses/hatviz.txt</a>.</p>
