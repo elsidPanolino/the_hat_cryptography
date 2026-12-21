@@ -69,12 +69,12 @@ def main():
 
     full = t.generate_full(FINAL_LEVEL)
     centers = t.hat_centers(full)
-    interior = t.interior_hats(FINAL_LEVEL, HAT_COUNT)
+    interior = t.interior_hats(FINAL_LEVEL)
     rng = random.Random(SEED)
     anchor = int(rng.choice(interior))
     turns = rng.randrange(6)
     interior_set = set(interior)
-    dots = [[round(float(c[0]), 1), round(float(c[1]), 1), int(shape(h) not in NORMAL_SHAPES), int(i in interior_set)]
+    dots = [[round(float(c[0])), round(float(c[1])), int(shape(h) not in NORMAL_SHAPES), int(i in interior_set)]
             for i, (c, h) in enumerate(zip(centers, full.tolist()))]
 
     patch = t.generate(SEED, HAT_COUNT)

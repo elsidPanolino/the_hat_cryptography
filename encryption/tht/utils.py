@@ -14,6 +14,10 @@ def binary_to_hex(binary_str):
 
 
 def calculate_diffusion(input_bits):
+    """Returns the "scrambled count" on the pages: (count of 1s * 73) XOR 137, as one byte.
+
+    73 and 137 are fixed constants chosen to spread nearby counts across different bytes.
+    """
     if isinstance(input_bits, str):
         input_bits = input_bits.replace(" ", "")
     elif isinstance(input_bits, list):
@@ -29,6 +33,7 @@ def calculate_diffusion(input_bits):
 
 
 def byte_to_enhanced_int(byte, max):
+    """Maps a byte to 0..max-1 as (byte * 31) XOR 55. Picks one of the stored tilings."""
     int_value = int(byte, 2)
     int_value *= 31
     int_value ^= 55
@@ -76,6 +81,7 @@ def xor_bits(message, key, exclude_last=True):
 
 
 def remove_leading_zeros(binary_string):
+    # Despite the name, this removes every zero byte after the first byte. Nothing calls it now.
     binary_string = binary_string.replace(" 00000000", "")
     return binary_string
 
@@ -87,6 +93,7 @@ def remove_trailing_zeros(binary_string):
     return " ".join(parts)
 
 def combine_key(byte_list):
+    """Returns the "folded key" on the pages: each byte XORed in, then the running byte rotated left 3 bits."""
     byte_values = [int(b, 2) for b in byte_list]
     result = 0
     for byte in byte_values:

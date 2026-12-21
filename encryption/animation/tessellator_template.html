@@ -5,43 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Growing a Hat Tiling</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: a tiling workbench. The canvas is the instrument, the side column is its readout. */
+/* Black and white, like a printed paper. Grey levels separate the four tile groups. */
 :root {
-  --bg: #e9edf3; --surface: #f8fafc; --ink: #17233a; --muted: #55637a; --line: #c6d0dd; --accent: #c0356b;
-  --h: #8fbfdc; --t: #e7a0b8; --p: #e9c46a; --f: #9ccf9a; --spare: #d5dbe3; --mirror: #17233a;
-  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  --body: "Source Sans 3", "Segoe UI", sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #4d4d4d; --line: #000000; --accent: #000000;
+  --h: #e6e6e6; --t: #b3b3b3; --p: #7f7f7f; --f: #4d4d4d; --spare: #f5f5f5; --mirror: #000000;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a; --accent: #f06b9f;
-  --h: #3f7ea3; --t: #a8506f; --p: #a98a35; --f: #4f8f55; --spare: #2a3546; --mirror: #f4f7fb; color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a; --accent: #f06b9f;
-  --h: #3f7ea3; --t: #a8506f; --p: #a98a35; --f: #4f8f55; --spare: #2a3546; --mirror: #f4f7fb; color-scheme: dark;
-}
+.site-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); font-size: .95rem; }
+.site-nav .site-name { font-weight: 700; margin-right: auto; }
+.site-nav a { color: var(--ink); text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--body); }
 .page { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 20px; }
-h1 { font: 800 clamp(2rem, 5vw, 3.1rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5vw, 3.1rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
 h2 { font: 600 1.35rem/1.2 var(--display); margin: 0; text-wrap: balance; }
 h3 { font: 600 1.1rem/1.25 var(--display); margin: 0 0 4px; }
 p { margin: 0; max-width: 65ch; }
 .lede { color: var(--muted); margin-top: 8px; }
+.primer { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--ink); font-size: .97rem; }
 .bench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .stage { display: grid; gap: 12px; min-width: 0; }
-canvas { display: block; width: 100%; aspect-ratio: 1 / 0.86; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 0.86; background: var(--surface); border: 1px solid var(--line); border-radius: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .9rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .swatch { width: 14px; height: 14px; border: 1px solid var(--muted); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-button, select { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 5px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+button, select { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 0; padding: 7px 12px; min-height: 38px; cursor: pointer; }
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 78px; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .field { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; color: var(--muted); }
-#timeline { width: 100%; accent-color: var(--accent); margin: 0; }
+#timeline { width: 100%; margin: 0; height: 22px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#timeline::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+#timeline::-moz-range-track { height: 2px; background: var(--ink); }
+#timeline::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 18px; margin-top: -8px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline::-moz-range-thumb { width: 8px; height: 14px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .readout { display: grid; gap: 16px; min-width: 0; }
 .phase { font: 600 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .explain { display: grid; gap: 6px; min-height: 10em; }
@@ -57,14 +61,30 @@ tr.now td { color: var(--accent); font-weight: 600; }
 .steps button[aria-current="step"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; border-top: 1px solid var(--line); padding-top: 20px; }
 .notes p { font-size: .98rem; color: var(--muted); }
+.refs { margin: 0; padding-left: 2.4em; font-size: .93rem; color: var(--muted); }
+.refs li { margin-bottom: 8px; padding-left: 4px; }
+.refs li::marker { content: "[" counter(list-item) "]  "; color: var(--ink); }
+.refs a, .cite { color: var(--ink); }
+.cite { text-decoration: none; font-size: .85em; }
+.cite:hover { text-decoration: underline; }
+.refs li:target { background: var(--soft, #f0f0f0); }
 @media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } .explain { min-height: 0; } }
 </style>
 </head>
 <body>
 <main class="page">
+  <nav class="site-nav" aria-label="Project pages">
+    <span class="site-name">THT: encryption with hat tilings</span>
+    <a href="../index.html">Overview</a>
+    <a href="../app/hat_cipher_app.html">Cipher app</a>
+    <a href="how_it_works.html">How the cipher works</a>
+    <a href="how_tessellator_works.html" aria-current="page">How the tiling grows</a>
+    <a href="../docs/thesis.pdf">Thesis (PDF)</a>
+  </nav>
   <header>
     <h1>Growing a Hat Tiling</h1>
     <p class="lede">The tessellator never searches for where a hat fits. It starts from four small clusters and applies the same substitution rules until the tiling is large enough. Every shape below comes from the project's real <code>tessellator.py</code>.</p>
+    <p class="primer">A <i>tiling</i> covers a floor with no gaps and no overlaps. The <i>hat</i> tiles a floor on its own, but its pattern never repeats, so it cannot be built by copying one block over and over. Instead, hats are grouped into four <i>clusters</i>, also called metatiles, named H, T, P and F after their rough outlines. <i>Substitution</i> replaces every cluster with a larger arrangement of clusters, and each round of it is one <i>level</i>. Some hats in every hat tiling are <i>mirrored</i>, flipped over like a reflection. The cipher uses level 6, which has 54,289 hats.</p>
   </header>
 
   <section class="bench" aria-label="Animated walkthrough">
@@ -116,8 +136,26 @@ tr.now td { color: var(--accent); font-weight: 600; }
     </div>
     <div>
       <h3>Where the rules come from</h3>
-      <p>The substitution comes from Smith, Myers, Kaplan and Goodman-Strauss, "An aperiodic monotile". The rule table is ported from Craig Kaplan's hatviz under its BSD licence. Converting hats to kite coordinates and choosing patches by seed are specific to this project.</p>
+      <p>The substitution comes from Smith, Myers, Kaplan and Goodman-Strauss, "An aperiodic monotile" <a class="cite" href="#ref-smith">[1]</a>. The rule table is ported from Craig Kaplan's hatviz under its BSD licence <a class="cite" href="#ref-hatviz">[2]</a>. Converting hats to kite coordinates and choosing patches by seed are specific to this project.</p>
     </div>
+    <div>
+      <h3>Why a single shape is remarkable</h3>
+      <p>Aperiodic tilings were first found with 20,426 tile shapes <a class="cite" href="#ref-berger">[5]</a>, then with two <a class="cite" href="#ref-penrose">[6]</a>. A single tile by Socolar and Taylor needs extra matching rules <a class="cite" href="#ref-socolar">[7]</a>. The hat is the first single shape that forces a non-repeating pattern on its own <a class="cite" href="#ref-smith">[1]</a>, and the Spectre does it without mirrored copies <a class="cite" href="#ref-spectre">[3]</a>. For background, see <a class="cite" href="#ref-grunbaum">[4, 8]</a>.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="references">
+    <h2 id="references">References</h2>
+    <ol class="refs">
+      <li id="ref-smith">D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "An aperiodic monotile." <i>Combinatorial Theory</i> 4(1), 2024. Preprint <a href="https://arxiv.org/abs/2303.10798">arXiv:2303.10798</a>, 2023. The hat, its proof of aperiodicity, and the H, T, P, F metatile substitution used here.</li>
+      <li id="ref-hatviz">C. S. Kaplan. <i>hatviz</i>, software, 2023. <a href="https://github.com/isohedral/hatviz">github.com/isohedral/hatviz</a>. BSD 3-Clause licence. The hat geometry and substitution rule table in <code>tessellator.py</code> are ported from it.</li>
+      <li id="ref-spectre">D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "A chiral aperiodic monotile." Preprint <a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>, 2023. The Spectre, a related tile that needs no mirrored copies.</li>
+      <li id="ref-grunbaum">B. Grünbaum and G. C. Shephard. <i>Tilings and Patterns.</i> W. H. Freeman, 1987. The standard reference on tilings.</li>
+      <li id="ref-berger">R. Berger. "The undecidability of the domino problem." <i>Memoirs of the American Mathematical Society</i> 66, 1966. The first aperiodic set, with 20,426 tiles.</li>
+      <li id="ref-penrose">R. Penrose. "The role of aesthetics in pure and applied mathematical research." <i>Bulletin of the Institute of Mathematics and its Applications</i> 10, 1974. Penrose tilings, an aperiodic set of two tiles.</li>
+      <li id="ref-socolar">J. E. S. Socolar and J. M. Taylor. "An aperiodic hexagonal tile." <i>Journal of Combinatorial Theory, Series A</i> 118(8), 2011. A single aperiodic tile that needs extra matching rules, unlike the hat.</li>
+      <li id="ref-baake">M. Baake and U. Grimm. <i>Aperiodic Order, Volume 1: A Mathematical Invitation.</i> Cambridge University Press, 2013. Background on aperiodic tilings and substitution.</li>
+    </ol>
   </section>
 </main>
 
@@ -190,18 +228,18 @@ for (const level of DATA.levels) {
 }
 
 const STEPS = [
-  { phase: "Start", title: "Begin with one shape", ms: 5200, text: () => "The hat is a single 13-sided shape built from 8 kites. It appears in 6 rotations, and each rotation has a mirror image, which gives 12 orientations.", draw: drawSingleHat },
-  { phase: "Start", title: "Group hats into four clusters", ms: 3400, text: () => "H holds 4 hats, one of them mirrored. T holds 1, and P and F hold 2 each. These are the level 1 metatiles.", draw: drawStarters },
+  { phase: "Start", title: "Begin with one shape", ms: 5200, text: () => "The hat is a single 13-sided shape built from 8 kites [1]. It appears in 6 rotations, and each rotation has a mirror image, which gives 12 orientations.", draw: drawSingleHat },
+  { phase: "Start", title: "Group hats into four clusters", ms: 3400, text: () => "H holds 4 hats, one of them mirrored. T holds 1, and P and F hold 2 each. These are the level 1 metatiles [1], the starting clusters everything else is built from.", draw: drawStarters },
 ];
 DATA.levels.forEach((level, index) => {
   const n = index + 1;
-  STEPS.push({ phase: `Level ${n} to ${n + 1}`, title: `Apply the 29 rules to level ${n}`, ms: n === 1 ? 8000 : 6000, level: index, text: () => "Each rule attaches one cluster to an exact edge of a cluster already placed. No choice or search happens here.", draw: drawRules });
+  STEPS.push({ phase: `Level ${n} to ${n + 1}`, title: `Apply the 29 rules to level ${n}`, ms: n === 1 ? 8000 : 6000, level: index, text: () => "Each rule attaches one cluster to an exact edge of a cluster already placed [1, 2]. No choice or search happens here.", draw: drawRules });
   STEPS.push({ phase: `Level ${n} to ${n + 1}`, title: `Form the level ${n + 1} clusters`, ms: 3600, level: index, grouped: true, text: () => `The pieces are grouped into a larger H, T, P and F. The larger H holds ${DATA.sizes[n].toLocaleString()} hats. The new clusters then go through the same rules.`, draw: drawGroups });
 });
 STEPS.push(
-  { phase: "Finish", title: `Reach level ${DATA.sizes.length}`, ms: 4200, text: () => `After ${DATA.sizes.length - 1} rounds the H cluster holds ${DATA.sizes.at(-1).toLocaleString()} hats. Each hat's position is converted to the project's (x, y, z) kites. Dots here mark hat centers, and the dark dots are mirrored hats.`, draw: drawDots },
-  { phase: "Finish", title: "Let the key choose a center", ms: 5000, text: () => `${DATA.interior.toLocaleString()} hats sit far enough from the edge for a full patch, even after a key move. The seed picks one of them, shown by the ring.`, draw: drawAnchor },
-  { phase: "Finish", title: "Rotate and cut the patch", ms: 5400, text: () => `The seed also picks 1 of 6 rotations, here ${DATA.turns * 60} degrees. The ${DATA.hatCount} hats nearest the center become the tiling for that key.`, draw: drawPatch },
+  { phase: "Finish", title: `Reach level ${DATA.sizes.length}`, ms: 4200, text: () => `After ${DATA.sizes.length - 1} rounds the H cluster holds ${DATA.sizes.at(-1).toLocaleString()} hats. Each hat's position is converted to the project's kite coordinates: x and y name a hexagon on a grid, and z (0 to 5) names which sixth of that hexagon the kite fills. Dots here mark hat centers, and the dark dots are mirrored hats.`, draw: drawDots },
+  { phase: "Finish", title: "Let the key choose a center", ms: 5000, text: () => `${DATA.interior.toLocaleString()} hats sit far enough from the edge for a 10,000 character message, even after a key move. The seed picks one of them, and the ring marks the first ${DATA.hatCount} hats around it.`, draw: drawAnchor },
+  { phase: "Finish", title: "Rotate and use hats outward", ms: 5400, text: () => `The seed also picks 1 of 6 rotations, here ${DATA.turns * 60} degrees. The cipher then uses hats from the center outward, only as far as the message needs. This view shows the nearest ${DATA.hatCount}.`, draw: drawPatch },
 );
 const TOTAL = STEPS.reduce((sum, step) => sum + step.ms, 0);
 
@@ -222,11 +260,14 @@ function paintPiece(piece, color, scale, outlineWidth, alpha = 1) {
   ctx.fillStyle = color;
   ctx.fill(piece.normal);
   ctx.strokeStyle = palette.ink;
-  ctx.lineWidth = 0.7 / scale;
+  ctx.lineWidth = 1 / scale;
   ctx.stroke(piece.normal);
   ctx.fillStyle = palette.mirror;
   ctx.fill(piece.mirrored);
+  // Mirrored hats are filled black, so their borders are drawn light to stay visible.
+  ctx.strokeStyle = palette.surface;
   ctx.stroke(piece.mirrored);
+  ctx.strokeStyle = palette.ink;
   if (outlineWidth) {
     ctx.lineWidth = outlineWidth / scale;
     ctx.stroke(piece.shape);
@@ -345,8 +386,9 @@ function drawPatch(step, t) {
   ctx.fill(patchMirrored.area);
   ctx.globalAlpha = 1;
   ctx.strokeStyle = palette.ink;
-  ctx.lineWidth = 0.8 / scale;
+  ctx.lineWidth = 1 / scale;
   ctx.stroke(patchNormal.edges);
+  ctx.strokeStyle = palette.surface;
   ctx.stroke(patchMirrored.edges);
 }
 
@@ -446,8 +488,6 @@ $("play").addEventListener("click", () => setPlaying(!playing));
 $("prev").addEventListener("click", () => goTo(locate(position).index - 1));
 $("next").addEventListener("click", () => goTo(locate(position).index + 1));
 $("timeline").addEventListener("input", event => { setPlaying(false); position = event.target.value / 1000 * TOTAL; render(); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
-new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 DATA.sizes.forEach((size, i) => {
   const row = document.createElement("tr");

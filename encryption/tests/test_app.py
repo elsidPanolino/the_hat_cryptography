@@ -32,8 +32,9 @@ fs.writeFileSync(process.argv[4], JSON.stringify(results));
 def cases():
     rng = random.Random(404)
     for source in ("stored", "generated"):
-        for length in (1, 2, 16, 64, 143, 200, 300, 450):
-            for _ in range(12):
+        lengths = (1, 2, 16, 64, 143, 200, 300, 450)
+        for length in lengths + ((1000, 5000, 10000, 10001) if source == "generated" else ()):
+            for _ in range(12 if length <= 1000 else 2):
                 message = "".join(rng.choices(ALPHABET, k=length))
                 key = "".join(rng.choices(ALPHABET, k=rng.choice((1, 8, 16, 40))))
                 try:
@@ -41,6 +42,8 @@ def cases():
                 except ValueError:
                     cipher = None
                 yield {"message": message, "key": key, "source": source, "encrypted": cipher}
+        for message in ("end\x00", "\x00", "two\x00\x00"):
+            yield {"message": message, "key": "key123", "source": source, "encrypted": process.encrypt(message, "key123", source)}
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js is not installed")

@@ -8,9 +8,7 @@ sys.path.insert(0, str(ROOT))
 
 from tht.data import data_list
 from tht.sort import BASIS_FOR_10_LAYERS
-from tht.tessellator import DEFAULT_LEVEL, generate_full, interior_hats
-
-HAT_COUNT = 575
+from tht.tessellator import DEFAULT_LEVEL, MAX_MESSAGE_BYTES, generate_full, interior_hats
 
 
 def app_data():
@@ -24,8 +22,8 @@ def app_data():
         "basis": [value for kite in BASIS_FOR_10_LAYERS for value in kite],
         "shapes": list(shapes),
         "full": full,
-        "interior": interior_hats(DEFAULT_LEVEL, HAT_COUNT),
-        "hatCount": HAT_COUNT,
+        "interior": interior_hats(),
+        "maxMessage": MAX_MESSAGE_BYTES,
     }
 
 

@@ -1,13 +1,46 @@
 # THT: encryption with hat tilings
 
-THT is a symmetric thesis cipher built on the hat aperiodic monotile. It stores message bits on the kites of a hat
-tiling, then reads them back through a moved copy of that tiling. It is a research prototype and should not protect real
-data. See `results/SUMMARY.md` for measured results.
+THT, the Tessellated Hat Transform, is a thesis cipher. It turns a message into bits (0s and 1s), writes them onto a floor covered with "hat" tiles,
+then reads them back through a shifted and rotated copy of that floor. The secret key decides the floor and the move.
+The same key encrypts and decrypts, which makes THT a *symmetric* cipher.
 
-Open `app/hat_cipher_app.html` in a browser to encrypt and decrypt your own messages and watch each step. It works offline.
+It is a research prototype with known weaknesses, and it should not protect real data. See `results/SUMMARY.md` for
+measured results.
 
-Open `animation/how_it_works.html` in a browser to watch encryption and decryption step by step.
-Open `animation/how_tessellator_works.html` to watch a hat tiling being generated.
+## The thesis
+
+J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. *The Hat: Aperiodic Einstein Monotile as Basis for Cryptography.* Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025.
+A public copy is in `docs/thesis.pdf`. It leaves out the signed university forms, the authors' curricula vitae and the source code listings in Appendices A and B.
+The code here has been improved since the thesis; `CHANGES.md` lists what changed.
+
+## Start here
+
+Open `index.html` in a browser. It explains the idea without assuming any background, shows the full encryption and
+decryption flow, and has a glossary. Every page runs offline.
+
+| Page | What it shows |
+|---|---|
+| `index.html` | Overview, process flow and glossary |
+| `docs/thesis.pdf` | The original thesis, public copy |
+| `app/hat_cipher_app.html` | Encrypt and decrypt your own message, drawn step by step |
+| `animation/how_it_works.html` | A 16-step animated walkthrough of the cipher |
+| `animation/how_tessellator_works.html` | How the hat tiling is built |
+
+To use the app: type a message and a key, press **Encrypt and show**, then press **Decrypt** with the same key.
+
+## Key ideas
+
+- **Bit and byte.** A bit is a 0 or a 1. A byte is 8 bits and stores one character.
+- **Hat and kite.** The hat, found in 2023, is a single tile shape that covers a flat surface without gaps, yet never
+  forms a repeating pattern. This is called *aperiodic*. Each hat is made of 8 kites, so one hat holds one byte, one bit
+  per kite.
+- **Why hats.** Because the pattern never repeats, no shift or turn lines the moved copy back up with the original. Each
+  moved hat covers kites from several original hats, which scrambles the bytes.
+- **XOR.** Combines two bits: 1 when they differ, 0 when they match. Doing it twice undoes it, which is how decryption
+  removes the key.
+
+The tiling is built at level 6, which has 54,289 hats. The key's SHA-256 hash picks one of 4,439 hats far enough from
+the edge as the center, and one of 6 starting rotations. Every key fits messages up to 10,000 characters.
 
 ## Setup
 
@@ -42,17 +75,21 @@ Run every command below from this `encryption` folder.
 
 The cipher builds a tiling from the whole key by default. Pass `source="stored"` to use the 5 stored tilings, which
 reproduces the earlier results. Encrypt and decrypt must use the same source.
+Stored tilings always fit 143 bytes and some keys fit up to 511.
 
 ```python
 from tht.process import encrypt, decrypt
 
-cipher = encrypt("Hello World", "my secret key")
+from tht.utils import binary_to_string
+
+cipher = encrypt("Hello World", "my secret key")  # space-separated bytes in binary
 plain_bits = decrypt(cipher, "my secret key")
+print(binary_to_string(plain_bits))  # Hello World
 
 stored_cipher = encrypt("Hello World", "my secret key", source="stored")
 ```
 
-To generate a tiling directly:
+To generate a tiling directly, here the 575 hats nearest the center chosen by seed 123:
 
 ```python
 from tht.tessellator import generate
@@ -89,3 +126,23 @@ hats = generate(seed=123, hat_count=575)
 | `graph.py` | Plotting helpers |
 
 See `CHANGES.md` for what changed from the original project.
+
+## References
+
+### Tilings
+
+1. D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "An aperiodic monotile." *Combinatorial Theory* 4(1), 2024. Preprint [arXiv:2303.10798](https://arxiv.org/abs/2303.10798), 2023.
+2. D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "A chiral aperiodic monotile." Preprint [arXiv:2305.17743](https://arxiv.org/abs/2305.17743), 2023.
+3. C. S. Kaplan. *hatviz*, software, 2023. [github.com/isohedral/hatviz](https://github.com/isohedral/hatviz). BSD 3-Clause licence, see `licenses/hatviz.txt`.
+4. B. Grünbaum and G. C. Shephard. *Tilings and Patterns.* W. H. Freeman, 1987.
+5. R. Berger. "The undecidability of the domino problem." *Memoirs of the American Mathematical Society* 66, 1966.
+6. R. Penrose. "The role of aesthetics in pure and applied mathematical research." *Bulletin of the Institute of Mathematics and its Applications* 10, 1974.
+7. J. E. S. Socolar and J. M. Taylor. "An aperiodic hexagonal tile." *Journal of Combinatorial Theory, Series A* 118(8), 2011.
+8. M. Baake and U. Grimm. *Aperiodic Order, Volume 1: A Mathematical Invitation.* Cambridge University Press, 2013.
+
+### Cryptography and testing
+
+9. C. E. Shannon. "Communication theory of secrecy systems." *Bell System Technical Journal* 28(4), 1949. [doi:10.1002/j.1538-7305.1949.tb00928.x](https://doi.org/10.1002/j.1538-7305.1949.tb00928.x)
+10. National Institute of Standards and Technology. *Secure Hash Standard (SHS)*, FIPS PUB 180-4, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4)
+11. A. F. Webster and S. E. Tavares. "On the design of S-boxes." *Advances in Cryptology, CRYPTO '85*, LNCS 218, Springer, 1986.
+12. A. Rukhin et al. *A Statistical Test Suite for Random and Pseudorandom Number Generators for Cryptographic Applications*, NIST SP 800-22 Rev. 1a, 2010. [doi:10.6028/NIST.SP.800-22r1a](https://doi.org/10.6028/NIST.SP.800-22r1a)

@@ -1,9 +1,13 @@
 from functools import cached_property, lru_cache
 
+import numpy as np
+
 from tht.hat import rotate
 from tht.sort import sort_data
-from tht.tessellator import generate
+from tht.tessellator import center_outward, generate_tiling
 
+# Kites are (x, y, z): x and y name a hexagon on a triangular grid, and z (0-5) names which sixth of it the kite fills.
+# Bit pairs 0-1, 2-3 and 4-5 of the key basis each pick a step of 1 or 2 hexagons along one of the grid's 3 axes.
 AXIS_SHIFTS = {
     0: {"00": (1, 0), "01": (2, 0), "10": (-1, 0), "11": (-2, 0)},
     2: {"00": (0, 1), "01": (0, 2), "10": (0, -1), "11": (0, -2)},
@@ -18,6 +22,7 @@ def shift_for(key_basis):
 
 
 def rotation_for(key_basis):
+    """Returns 0-4, meaning a rotation of 60 to 300 degrees. A move never rotates by 0 degrees."""
     return (int(key_basis, 2) + int(key_basis[6:8], 2)) % 5
 
 
@@ -65,6 +70,50 @@ class Tessellation:
         return len(self.ordered)
 
 
-@lru_cache(maxsize=64)
-def generated_tessellation(seed, hat_count=575):
-    return Tessellation(generate(seed, hat_count))
+class OpenTessellation:
+    """A whole generated tiling. It stores only as much of a message as it needs, nearest the center first."""
+
+    READ_CHUNK = 1024
+
+    def __init__(self, hats):
+        self.array = hats
+        self._moved = {}
+
+    @cached_property
+    def order(self):
+        return center_outward(self.array)
+
+    def ordered_hats(self, count, start=0):
+        hats = self.array[self.order[start:start + count]].tolist()
+        return [[tuple(kite) for kite in hat] for hat in hats]
+
+    def moved(self, key_basis):
+        if key_basis not in self._moved:
+            shift_x, shift_y = shift_for(key_basis)
+            index = rotation_for(key_basis)
+            x, y = self.array[..., 0] + shift_x, self.array[..., 1] + shift_y
+            turned = ((-y, x + y), (-x - y, x), (-x, -y), (y, -x - y), (x + y, -x))[index]
+            self._moved[key_basis] = OpenTessellation(np.stack((*turned, (self.array[..., 2] + index + 1) % 6), axis=-1))
+        return self._moved[key_basis]
+
+    def write(self, data):
+        bits = "".join(data)
+        kites = (kite for hat in self.ordered_hats(len(data)) for kite in hat)
+        return {kite for kite, bit in zip(kites, bits) if bit == "1"}
+
+    def read(self, ones):
+        """Reads hats from the center outward, stopping once every 1 has been found."""
+        data, found, start = [], 0, 0
+        while found < len(ones) and start < len(self.array):
+            for hat in self.ordered_hats(self.READ_CHUNK, start):
+                data.append("".join("1" if kite in ones else "0" for kite in hat))
+                found += data[-1].count("1")
+                if found == len(ones):
+                    break
+            start += self.READ_CHUNK
+        return data
+
+
+@lru_cache(maxsize=16)
+def generated_tessellation(seed):
+    return OpenTessellation(generate_tiling(seed))

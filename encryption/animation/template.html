@@ -5,45 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inside the Hat Cipher</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: a tiling workbench. The canvas is the instrument, the side column is its readout. */
+/* Black and white, like a printed paper. Grey only separates tiles from paper. */
 :root {
-  --bg: #e9edf3; --surface: #f8fafc; --ink: #17233a; --muted: #55637a; --line: #c6d0dd;
-  --tile: #dbe3ec; --tile-edge: #9fb0c4; --one: #0d6e8c; --zero: #f8fafc; --move: #c0356b; --move-soft: #c0356b33;
-  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  --body: "Source Sans 3", "Segoe UI", sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #4d4d4d; --line: #000000;
+  --tile: #f0f0f0; --tile-edge: #9e9e9e; --hat-edge: #333333; --one: #8c8c8c; --zero: #ffffff; --move: #000000; --move-soft: #00000020;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
-  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33; color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
-  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33; color-scheme: dark;
-}
+.site-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); font-size: .95rem; }
+.site-nav .site-name { font-weight: 700; margin-right: auto; }
+.site-nav a { color: var(--ink); text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--body); }
 .page { max-width: 1180px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 20px; }
-h1 { font: 800 clamp(2rem, 5vw, 3.1rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5vw, 3.1rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
 h2 { font: 600 1.35rem/1.2 var(--display); margin: 0; text-wrap: balance; }
 h3 { font: 600 1.1rem/1.25 var(--display); margin: 0 0 4px; }
 p { margin: 0; max-width: 65ch; }
 .lede { color: var(--muted); margin-top: 8px; }
+.primer { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--ink); font-size: .97rem; }
+.primer a { color: var(--ink); }
 .bench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .stage { display: grid; gap: 12px; min-width: 0; }
-canvas { display: block; width: 100%; aspect-ratio: 1 / 0.86; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 0.86; background: var(--surface); border: 1px solid var(--line); border-radius: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .swatch { width: 14px; height: 14px; border: 1px solid var(--tile-edge); background: var(--zero); }
 .swatch.one { background: var(--one); border-color: var(--one); }
 .swatch.move { background: transparent; border: 2px solid var(--move); }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-button, select { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--tile-edge); border-radius: 5px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+button, select { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--tile-edge); border-radius: 0; padding: 7px 12px; min-height: 38px; cursor: pointer; }
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); min-width: 78px; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--move); outline-offset: 2px; }
 .field { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; color: var(--muted); }
-#timeline { width: 100%; accent-color: var(--move); margin: 0; }
+#timeline { width: 100%; margin: 0; height: 22px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#timeline::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+#timeline::-moz-range-track { height: 2px; background: var(--ink); }
+#timeline::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 18px; margin-top: -8px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline::-moz-range-thumb { width: 8px; height: 14px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .readout { display: grid; gap: 16px; min-width: 0; }
 .phase { font: 600 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--move); }
 .explain { display: grid; gap: 6px; min-height: 9.5em; }
@@ -66,9 +71,18 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 <body>
 
 <main class="page">
+  <nav class="site-nav" aria-label="Project pages">
+    <span class="site-name">THT: encryption with hat tilings</span>
+    <a href="../index.html">Overview</a>
+    <a href="../app/hat_cipher_app.html">Cipher app</a>
+    <a href="how_it_works.html" aria-current="page">How the cipher works</a>
+    <a href="how_tessellator_works.html">How the tiling grows</a>
+    <a href="../docs/thesis.pdf">Thesis (PDF)</a>
+  </nav>
   <header>
     <h1>Inside the Hat Cipher</h1>
     <p class="lede">THT hides bits on a tiling of hat monotiles, then reads them back through a moved copy of that tiling. Every value below comes from running the project's real <code>process.py</code>.</p>
+    <p class="primer">A <i>hat</i> is a single tile shape that covers a floor without ever repeating its pattern. Each hat is cut into 8 <i>kites</i>. A character is stored as one byte of 8 bits, so each hat holds one character, one bit per kite. <i>XOR</i> combines two bits into 1 when they differ and 0 when they match, and doing it twice undoes it. More terms are in the <a href="../index.html#terms">glossary</a>.</p>
   </header>
 
   <section class="bench" aria-label="Animated walkthrough">
@@ -108,15 +122,23 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   <section class="notes" aria-label="What to take from this">
     <div>
       <h3>Why decryption works</h3>
-      <p>Moving the tiling only reorders bits, so the count of 1s stays the same. Decryption counts them again and rebuilds the same move from the key. Each bit then travels back to its original kite.</p>
+      <p>Every step can be undone. XOR undoes itself. Moving the tiling only rearranges bits, so the count of 1s, and with it the move, can be rebuilt from the ciphertext and the key alone. Writing into the moved hats and reading the original hats sends each bit back to its kite.</p>
     </div>
     <div>
-      <h3>Message length depends on the key</h3>
-      <p>The moved tiling does not cover every kite, so very long messages fit only some keys. Encryption stops with an error if a 1 would be lost, which means a message is never silently damaged.</p>
+      <h3>What the key controls</h3>
+      <p>The whole key, through SHA-256, picks the tiling's center and rotation. The folded key, together with the count of 1s, picks the shift and the second rotation. A wrong key gives a different tiling or a different move, and the output is unreadable.</p>
+    </div>
+    <div>
+      <h3>Why the last byte skips the key</h3>
+      <p>The moved hats read out many 00000000 bytes after the last 1, and both sides trim them as padding. If the message's own last byte were 00000000 at that point, it would be trimmed too and the last character lost. Skipping the key leaves the last byte as character XOR 11110000, which is 00000000 only for ð (code 240), so encryption simply rejects messages ending in ð. The cost is that the key does not protect the last character; only the tiling move hides it.</p>
+    </div>
+    <div>
+      <h3>How long messages fit</h3>
+      <p>The center is always far enough from the tiling's edge that up to 10,000 characters stay covered after any move. Longer messages are rejected instead of being silently damaged.</p>
     </div>
     <div>
       <h3>Limits of this design</h3>
-      <p>The count of 1s is visible in the ciphertext, and there are about 6,200 tilings and 256 moves, far fewer than a secure key space needs. The reflection step currently changes nothing. This is a thesis prototype, so it should not protect real data.</p>
+      <p>The count of 1s is visible in the ciphertext. There are about 26,600 starting tilings (4,439 centers × 6 turns) and 256 moves, far fewer than a secure key space needs. The last byte skips the key XOR, and an unused reflection function in the code changes nothing. This is a thesis prototype, so it should not protect real data.</p>
     </div>
   </section>
 </main>
@@ -144,21 +166,27 @@ function kitePolygon([x, y, z]) {
 const palette = {};
 function readPalette() {
   const style = getComputedStyle(document.documentElement);
-  for (const name of ["surface", "ink", "muted", "tile", "tile-edge", "one", "zero", "move", "move-soft"]) palette[name] = style.getPropertyValue("--" + name).trim();
+  for (const name of ["surface", "ink", "muted", "tile", "tile-edge", "hat-edge", "one", "zero", "move", "move-soft"]) palette[name] = style.getPropertyValue("--" + name).trim();
 }
 
+const pair = ([bits, [x, y]]) => `${bits} → (${x}, ${y})`;
 const STEPS = [
-  { phase: "Encrypt", title: "Start with the message", ms: 2400, text: t => `"${t.message}" becomes ${t.messageBytes.length} bytes, one per character.`, rows: t => [["Message", t.messageBytes]] },
-  { phase: "Encrypt", title: "Mask with 11110000", ms: 2400, text: () => "Every byte is XORed with one fixed byte, which flips its first four bits.", rows: t => [["After the mask", t.afterMask]] },
-  { phase: "Encrypt", title: "Mix in the key", ms: 2800, text: t => `Each byte is XORed with the repeating key "${t.key}". The last byte skips this step.`, rows: t => [["Key", t.keyBytes.slice(0, t.afterKey.length)], ["After the key", t.afterKey]] },
-  { phase: "Encrypt", title: "Choose the tiling and the move", ms: 3800, text: t => `The tessellator grows a tiling of ${t.hatCount} hats chosen by the whole key. The ${t.ones} ones in the data combine with the key to give the move: shift (${t.shift[0]}, ${t.shift[1]}), then rotate ${t.rotation}°.`, rows: t => [["Combined key", [t.combined]], [`Count of 1s (${t.ones}) scrambled`, [t.diffuser]], ["Key basis", [t.basis]]] },
-  { phase: "Encrypt", title: "Write bits onto the hats", ms: 5200, text: t => `Each hat has 8 kites, so each hat stores one byte. Hats fill from the center outward. This tiling has ${t.hatCount} hats.`, rows: t => [["Bytes being written", t.afterKey]], cursor: "write" },
-  { phase: "Encrypt", title: "Move the tiling", ms: 4600, text: t => `The bits stay where they are. A copy of the tiling shifts by (${t.shift[0]}, ${t.shift[1]}), then rotates ${t.rotation}° around the center.`, rows: t => [["Key basis", [t.basis]]] },
-  { phase: "Encrypt", title: "Read through the moved hats", ms: 6400, text: () => "The moved hats are read from the center outward. Their 8 kites now cut across the original hats, so the bytes come out scrambled.", rows: t => [["Ciphertext", t.cipher]], cursor: "read", hexRow: true },
-  { phase: "Decrypt", title: "Rebuild the same move", ms: 3200, text: t => `Only the key is shared. The ciphertext still has ${t.ones} ones, so the receiver gets the same key basis and the same move.`, rows: t => [["Ciphertext", t.cipher], ["Key basis", [t.basis]]], hexRow: true },
-  { phase: "Decrypt", title: "Write into the moved hats", ms: 4400, text: () => "The ciphertext goes into the moved hats in the same order it was read out, which returns every bit to its kite.", rows: t => [["Ciphertext", t.cipher]], cursor: "readBack", hexRow: true },
-  { phase: "Decrypt", title: "Read the original hats", ms: 4400, text: () => "The original hats are read from the center outward, which gives back the scrambled data from before the move.", rows: t => [["Bytes recovered", t.afterKey]], cursor: "writeBack" },
-  { phase: "Decrypt", title: "Remove the key and the mask", ms: 3400, text: t => `XORing with the key and the mask again cancels both, and "${t.message}" is back.`, rows: t => [["After the key", t.afterMask], ["Message", t.messageBytes]], done: true },
+  { phase: "Encrypt", title: "Start with the message", ms: 2400, scene: "blank", text: t => `"${t.message}" becomes ${t.messageBytes.length} bytes, one per character, using each character's code from 0 to 255.`, rows: t => [["Message", t.messageBytes]] },
+  { phase: "Encrypt", title: "Mask with 11110000", ms: 2400, scene: "blank", text: () => "Every byte is XORed with one fixed byte, 11110000, which flips its first four bits. Plain text rarely uses those high bits, so the mask spreads more 1s across the data.", rows: t => [["Message", t.messageBytes], ["After the mask", t.afterMask]] },
+  { phase: "Encrypt", title: "Mix in the key", ms: 2800, scene: "blank", text: t => `Each byte is XORed with the matching byte of the key "${t.key}", which repeats when the message is longer. The last byte, ${t.afterMask.at(-1)}, skips this step on purpose. Reading the moved tiling leaves 00000000 bytes at the end as padding, and decryption trims them. Left with only the mask, the last byte can be 00000000 for just one character, ð (code 240), which encryption rejects up front. With the key mixed in, which characters hit 00000000 would depend on the key.`, rows: t => [["Key", t.keyBytes.slice(0, t.afterKey.length)], ["After the key", t.afterKey]] },
+  { phase: "Encrypt", title: "Hash the key to pick a tiling", ms: 4200, scene: "plan", text: t => `SHA-256 turns the whole key into a seed. The seed picks one of ${t.candidates.toLocaleString()} hats far from the edge of a ${t.hatCount.toLocaleString()} hat tiling as the center, hat #${t.anchor}, then turns the tiling ${t.turns * 60}°. This starting turn is separate from the move's rotation later on. The same key always gives the same tiling.`, rows: t => [["SHA-256 of the key, first 16 bytes in hex", [t.seed.slice(0, 32)]]], plain: true },
+  { phase: "Encrypt", title: "Count the 1s", ms: 3600, scene: "plan", text: t => `The data has ${t.ones} ones. The count is scrambled as (${t.ones} × 73) XOR 137, keeping the last 8 bits. Moving a tiling only rearranges bits, so the receiver can count the same ${t.ones} ones in the ciphertext.`, rows: t => [["Data after the key", t.afterKey], [`Count of 1s (${t.ones}) scrambled`, [t.diffuser]]] },
+  { phase: "Encrypt", title: "Fold the key into one byte", ms: 3200, scene: "plan", text: () => "Starting from 00000000, each key byte is XORed in, then the running byte is rotated 3 bits to the left. The result depends on every key byte and its position.", rows: t => [["Key", t.keyBytes], ["Folded key", [t.combined]]] },
+  { phase: "Encrypt", title: "Build the key basis", ms: 3000, scene: "plan", text: t => `The folded key XOR the scrambled count gives the key basis, ${t.basis}. It ties the move to both the key and the data.`, rows: t => [["Folded key", [t.combined]], ["Scrambled count", [t.diffuser]], ["Key basis", [t.basis]]] },
+  { phase: "Encrypt", title: "Turn the basis into a move", ms: 4400, scene: "plan", text: t => `Bit pairs 1-2, 3-4 and 5-6 each choose a step along one of the three grid axes: ${t.axisSteps.map(pair).join(", ")}. Together that is a shift of (${t.shift[0]}, ${t.shift[1]}). The rotation is (basis + last two bits) mod 5 = ${t.rotationIndex}. Values 0 to 4 mean 60° to 300°, so ${t.rotationIndex} means ${t.rotation}°. A move never rotates by 0°.`, rows: t => [["Key basis", [t.basis]]] },
+  { phase: "Encrypt", title: "Write bits onto the hats", ms: 5200, scene: "write", text: t => `Each hat has 8 kites, so each hat stores one byte, one bit per kite. Hats fill from the center outward, so ${t.afterKey.length} bytes use the ${t.afterKey.length} hats nearest the center.`, rows: t => [["Bytes being written", t.afterKey]], cursor: true },
+  { phase: "Encrypt", title: "Move the tiling", ms: 4600, scene: "move", text: t => `The bits stay where they are. A copy of the tiling shifts by (${t.shift[0]}, ${t.shift[1]}), then rotates ${t.rotation}° around the center.`, rows: t => [["Key basis", [t.basis]]] },
+  { phase: "Encrypt", title: "Read through the moved hats", ms: 6400, scene: "read", text: () => "The moved hats are read from the center outward, one byte per hat. Their 8 kites now cut across the original hats, so each byte collects bits from several different message bytes.", rows: t => [["Ciphertext", t.cipher]], cursor: true, hexRow: true },
+  { phase: "Encrypt", title: "Check and trim", ms: 3600, scene: "readDone", text: t => `Reading stops once every 1 has been found. If any 1 fell outside the moved tiling, encryption would stop with an error instead of losing data. Trailing zero bytes are dropped${t.trimmed ? `, ${t.trimmed} here` : ""}.`, rows: t => [["Ciphertext", t.cipher]], hexRow: true, showSize: true },
+  { phase: "Decrypt", title: "Rebuild the same move", ms: 3800, scene: "rebuild", text: t => `Only the key is shared. The receiver hashes the key to get the same tiling, counts ${t.ones} ones in the ciphertext, scrambles that count and XORs it with the folded key. That gives the same key basis, ${t.basis}, and the same move.`, rows: t => [["Ciphertext", t.cipher], ["Scrambled count", [t.diffuser]], ["Key basis", [t.basis]]], hexRow: true },
+  { phase: "Decrypt", title: "Write into the moved hats", ms: 4400, scene: "readBack", text: () => "The ciphertext goes into the moved hats in the same order it was read out, which returns every bit to its kite.", rows: t => [["Ciphertext", t.cipher]], cursor: true, hexRow: true },
+  { phase: "Decrypt", title: "Read the original hats", ms: 4400, scene: "writeBack", text: () => "The original hats are read from the center outward, which gives back the scrambled data from before the move.", rows: t => [["Bytes recovered", t.afterKey]], cursor: true },
+  { phase: "Decrypt", title: "Remove the key and the mask", ms: 3400, scene: "done", text: t => `XOR undoes itself, so XORing with the key and then the mask cancels both, and "${t.message}" is back. The last byte only had the mask, so only the mask is removed from it. Padding was already trimmed before this step, so a message that really ends in a zero byte keeps it.`, rows: t => [["After the key", t.afterMask], ["Message", t.messageBytes]], done: true },
 ];
 const TOTAL = STEPS.reduce((sum, step) => sum + step.ms, 0);
 
@@ -203,8 +231,44 @@ function drawHat(hat, fill, stroke, width, transform) {
   }
 }
 
+// A hat's border is made of the kite edges that no other kite in the same hat shares.
+const borders = new WeakMap();
+function hatBorder(hat) {
+  if (!borders.has(hat)) {
+    const edges = new Map();
+    for (const kite of hat) {
+      const points = kitePolygon(kite);
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length];
+        const id = [a, b].map(([x, y]) => `${x.toFixed(4)},${y.toFixed(4)}`).sort().join(";");
+        edges.set(id, edges.has(id) ? null : [a, b]);
+      });
+    }
+    borders.set(hat, [...edges.values()].filter(Boolean));
+  }
+  return borders.get(hat);
+}
+
+function strokeBorder(hat, color, width, transform) {
+  ctx.beginPath();
+  for (const [a, b] of hatBorder(hat)) {
+    const [ax, ay] = transform ? transform(...a) : a, [bx, by] = transform ? transform(...b) : b;
+    ctx.moveTo(toX(ax), toY(ay));
+    ctx.lineTo(toX(bx), toY(by));
+  }
+  ctx.lineCap = "round";
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawBorders(hats) {
+  for (const hat of hats) strokeBorder(hat, palette["hat-edge"], 1.6);
+}
+
 function drawTiling() {
   for (const hat of trace.hats) drawHat(hat, palette.tile, palette["tile-edge"], 0.8);
+  drawBorders(trace.hats);
 }
 
 function drawBits(visible) {
@@ -218,6 +282,7 @@ function drawBits(visible) {
       ctx.stroke();
     }
   }
+  drawBorders(visible);
 }
 
 function drawOnes() {
@@ -240,12 +305,16 @@ function motion(t) {
 function drawMovedTiling(t, alpha) {
   const transform = motion(t);
   ctx.globalAlpha = alpha;
-  for (const hat of trace.hats) drawHat(hat, null, palette.move, 0.9, transform);
+  for (const hat of trace.hats) {
+    drawHat(hat, null, palette.move, 0.5, transform);
+    strokeBorder(hat, palette.move, 1.6, transform);
+  }
   ctx.globalAlpha = 1;
 }
 
 function hatOutline(hat, color, width) {
-  drawHat(hat, palette["move-soft"], color, width);
+  drawHat(hat, palette["move-soft"], null);
+  strokeBorder(hat, color, width);
 }
 
 function drawScene(index, t) {
@@ -255,41 +324,41 @@ function drawScene(index, t) {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawTiling();
 
-  if (index <= 3) {
-    if (index === 3) {
-      ctx.globalAlpha = ease(clamp(t * 1.5));
-      for (const hat of trace.writeHats) drawHat(hat, null, palette.ink, 1.6);
-      ctx.globalAlpha = 1;
-    }
+  if (step.scene === "blank") return;
+  if (step.scene === "plan") {
+    ctx.globalAlpha = ease(clamp(t * 1.5));
+    for (const hat of trace.writeHats) strokeBorder(hat, palette.ink, 2);
+    ctx.globalAlpha = 1;
     return;
   }
-  if (step.cursor === "write") {
+  if (step.scene === "write") {
     const count = Math.ceil(t * trace.writeHats.length);
     drawBits(trace.writeHats.slice(0, count));
     if (count) hatOutline(trace.writeHats[count - 1], palette.ink, 2);
     return;
   }
-  if (step.cursor === "writeBack") {
+  if (step.scene === "writeBack") {
     drawOnes();
     const count = Math.ceil(t * trace.writeHats.length);
-    for (const hat of trace.writeHats.slice(0, count)) drawHat(hat, null, palette.ink, 1.3);
+    for (const hat of trace.writeHats.slice(0, count)) strokeBorder(hat, palette.ink, 2);
     if (count) hatOutline(trace.writeHats[count - 1], palette.ink, 2.4);
     return;
   }
-  if (index === 5) {
+  if (step.scene === "move") {
     drawBits(trace.writeHats);
     drawMovedTiling(t, 0.75);
     return;
   }
-  if (step.cursor === "read") {
+  if (step.scene === "read" || step.scene === "readDone") {
+    const reading = step.scene === "read";
     drawBits(trace.writeHats);
     drawMovedTiling(1, 0.32);
-    const count = Math.ceil(t * trace.readHats.length);
-    for (const hat of trace.readHats.slice(0, Math.max(0, count - 1))) drawHat(hat, null, palette.move, 1.2);
-    if (count) hatOutline(trace.readHats[count - 1], palette.move, 3);
+    const count = Math.ceil((reading ? t : 1) * trace.readHats.length);
+    for (const hat of trace.readHats.slice(0, reading ? Math.max(0, count - 1) : count)) strokeBorder(hat, palette.move, 2);
+    if (count && reading) hatOutline(trace.readHats[count - 1], palette.move, 3);
     return;
   }
-  if (step.cursor === "readBack") {
+  if (step.scene === "readBack") {
     drawMovedTiling(1, 0.32);
     const count = Math.ceil(t * trace.readHats.length);
     for (const hat of trace.readHats.slice(0, count)) {
@@ -300,18 +369,18 @@ function drawScene(index, t) {
           ctx.fill();
         }
       }
-      drawHat(hat, null, palette.move, 1.2);
+      strokeBorder(hat, palette.move, 2);
     }
     if (count) hatOutline(trace.readHats[count - 1], palette.move, 3);
     return;
   }
-  if (index === 7) {
+  if (step.scene === "rebuild") {
     drawOnes();
     drawMovedTiling(1, 0.32 + 0.3 * Math.sin(t * Math.PI));
     return;
   }
   drawBits(trace.writeHats);
-  for (const hat of trace.writeHats) drawHat(hat, null, palette.ink, 1.3);
+  for (const hat of trace.writeHats) strokeBorder(hat, palette.ink, 2);
 }
 
 function byteRow(label, bytes, activeCount, showHex) {
@@ -340,13 +409,14 @@ function renderReadout(index, t) {
   const rows = $("rows");
   rows.replaceChildren();
   step.rows(trace).forEach(([label, bytes], rowIndex, all) => {
+    if (step.plain) { rows.append(textRow(label, bytes.join(" "))); return; }
     const animated = step.cursor && rowIndex === all.length - 1;
     const active = animated ? Math.ceil(t * bytes.length) : null;
     const isCipher = step.hexRow && label === "Ciphertext";
     rows.append(byteRow(isCipher ? "Ciphertext (hex)" : label, bytes, active, isCipher));
   });
   if (step.done) rows.append(textRow("Recovered text", trace.message));
-  else if (index === 6 && t >= 1) rows.append(textRow("Size", `${trace.cipher.length} bytes for a ${trace.message.length} character message`));
+  else if (step.showSize) rows.append(textRow("Size", `${trace.cipher.length} bytes for a ${trace.message.length} character message, still holding ${trace.ones} ones`));
   document.querySelectorAll("#steps button").forEach((button, i) => {
     if (i === index) button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current");
   });
@@ -403,8 +473,6 @@ $("prev").addEventListener("click", () => goTo(locate(position).index - 1));
 $("next").addEventListener("click", () => goTo(locate(position).index + 1));
 $("timeline").addEventListener("input", event => { setPlaying(false); position = event.target.value / 1000 * TOTAL; render(); });
 $("sample").addEventListener("change", event => { setPlaying(false); position = 0; loadTrace(Number(event.target.value)); });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readPalette(); drawnStep = -1; render(); });
-new MutationObserver(() => { readPalette(); drawnStep = -1; render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 TRACES.forEach((sample, i) => $("sample").add(new Option(sample.message, i)));
 STEPS.forEach((step, i) => {

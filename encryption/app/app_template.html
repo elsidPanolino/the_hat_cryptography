@@ -5,45 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hat Cipher Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: inputs on the left drive a live tiling instrument on the right. */
+/* Black and white, like a printed paper. Grey only separates tiles from paper. */
 :root {
-  --bg: #e9edf3; --surface: #f8fafc; --ink: #17233a; --muted: #55637a; --line: #c6d0dd;
-  --tile: #dbe3ec; --tile-edge: #9fb0c4; --one: #0d6e8c; --zero: #f8fafc; --move: #c0356b; --move-soft: #c0356b33;
-  --good: #1c7a4e; --bad: #b3362b;
-  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
-  --body: "Source Sans 3", "Segoe UI", sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --ink: #000000; --muted: #4d4d4d; --line: #000000;
+  --tile: #f0f0f0; --tile-edge: #9e9e9e; --hat-edge: #333333; --one: #8c8c8c; --zero: #ffffff; --move: #000000; --move-soft: #00000020;
+  --good: #000000; --bad: #000000;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
   --mono: "IBM Plex Mono", Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
-  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33;
-  --good: #5fd39a; --bad: #ff8c7f; color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg: #121927; --surface: #1b2535; --ink: #e6edf6; --muted: #9dacc1; --line: #33425a;
-  --tile: #243146; --tile-edge: #4a5d78; --one: #4cc3e0; --zero: #1b2535; --move: #f06b9f; --move-soft: #f06b9f33;
-  --good: #5fd39a; --bad: #ff8c7f; color-scheme: dark;
-}
+.site-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); font-size: .95rem; }
+.site-nav .site-name { font-weight: 700; margin-right: auto; }
+.site-nav a { color: var(--ink); text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 var(--body); }
 .page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
-h1 { font: 800 clamp(2rem, 5vw, 3rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
+h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--display); margin: 0; text-wrap: balance; }
 h2 { font: 600 1.3rem/1.2 var(--display); margin: 0; text-wrap: balance; }
 h3 { font: 600 1.1rem/1.25 var(--display); margin: 0 0 4px; }
 p { margin: 0; max-width: 65ch; }
 .lede { color: var(--muted); margin-top: 6px; }
+.primer { margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--ink); font-size: .97rem; }
+.primer a { color: var(--ink); }
 .layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
 .controls-panel { display: grid; gap: 16px; min-width: 0; }
-.panel { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; min-width: 0; }
+.panel { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 16px; min-width: 0; }
 label { display: grid; gap: 3px; font-size: .92rem; font-weight: 600; min-width: 0; }
-input[type="text"], textarea, select { font: 400 .95rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--tile-edge); border-radius: 5px; padding: 7px 9px; width: 100%; box-sizing: border-box; min-width: 0; }
+input[type="text"], textarea, select { font: 400 .95rem var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--tile-edge); border-radius: 0; padding: 7px 9px; width: 100%; box-sizing: border-box; min-width: 0; }
 textarea { resize: vertical; min-height: 66px; }
 textarea.mono, input.mono { font: 400 .84rem/1.45 var(--mono); }
 .hint { font-size: .86rem; color: var(--muted); font-weight: 400; }
 .inline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-button { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--tile-edge); border-radius: 5px; padding: 7px 12px; min-height: 38px; cursor: pointer; }
+button { font: 600 .95rem var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--tile-edge); border-radius: 0; padding: 7px 12px; min-height: 38px; cursor: pointer; }
 button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--move); outline-offset: 2px; }
 .status { font-size: .93rem; font-weight: 600; min-height: 1.4em; overflow-wrap: anywhere; }
@@ -55,14 +53,19 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .facts dd { margin: 0; font: 600 .95rem var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .instrument { display: grid; gap: 12px; min-width: 0; }
 .view { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--surface); border: 1px solid var(--line); border-radius: 0; }
 .canvas-side { display: grid; gap: 8px; min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .88rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .swatch { width: 14px; height: 14px; border: 1px solid var(--tile-edge); background: var(--zero); }
 .swatch.one { background: var(--one); border-color: var(--one); }
 .swatch.move { background: transparent; border: 2px solid var(--move); }
-#timeline { width: 100%; accent-color: var(--move); margin: 0; }
+#timeline { width: 100%; margin: 0; height: 22px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#timeline::-webkit-slider-runnable-track { height: 2px; background: var(--ink); }
+#timeline::-moz-range-track { height: 2px; background: var(--ink); }
+#timeline::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 18px; margin-top: -8px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline::-moz-range-thumb { width: 8px; height: 14px; background: var(--surface); border: 2px solid var(--ink); border-radius: 0; }
+#timeline:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .field { display: inline-flex; grid-auto-flow: column; align-items: center; gap: 7px; font-size: .9rem; color: var(--muted); font-weight: 400; }
 .field select { width: auto; }
 .readout { display: grid; gap: 12px; min-width: 0; }
@@ -87,9 +90,18 @@ canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--s
 </head>
 <body>
 <main class="page">
+  <nav class="site-nav" aria-label="Project pages">
+    <span class="site-name">THT: encryption with hat tilings</span>
+    <a href="../index.html">Overview</a>
+    <a href="hat_cipher_app.html" aria-current="page">Cipher app</a>
+    <a href="../animation/how_it_works.html">How the cipher works</a>
+    <a href="../animation/how_tessellator_works.html">How the tiling grows</a>
+    <a href="../docs/thesis.pdf">Thesis (PDF)</a>
+  </nav>
   <header>
     <h1>Hat Cipher Studio</h1>
     <p class="lede">Type a message and a key, then watch your own bits travel across a hat tiling. Everything runs in this page, and nothing you type leaves your computer.</p>
+    <p class="primer">Each character is stored as a byte of 8 bits (0s and 1s). The tiling is made of identical <i>hat</i> tiles, and each hat is cut into 8 <i>kites</i>, so one hat holds one byte, one bit per kite. To try it: type a message and a key, press <b>Encrypt and show</b>, then press <b>Decrypt</b> with the same key. New to this? Start with the <a href="../index.html">overview</a>.</p>
   </header>
 
   <div class="layout">
@@ -97,7 +109,7 @@ canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--s
       <form class="panel" id="encryptForm">
         <h2>Encrypt</h2>
         <label for="message">Message
-          <textarea id="message" maxlength="600">Hello World</textarea>
+          <textarea id="message" maxlength="10000">Hello World</textarea>
         </label>
         <div class="hint" id="messageCount"></div>
         <div class="inline">
@@ -192,8 +204,8 @@ canvas { display: block; width: 100%; aspect-ratio: 1 / 0.9; background: var(--s
       <p>Moving the tiling only reorders bits, so the count of 1s stays the same. The receiver counts them, combines that count with the key, and rebuilds the same move.</p>
     </div>
     <div>
-      <h3>Why long messages can fail</h3>
-      <p>The moved tiling does not cover every kite. If a 1 would land outside it, encryption stops with an error, so a message is never silently damaged.</p>
+      <h3>How long messages fit</h3>
+      <p>Your key picks a center in a tiling of 54,289 hats, far enough from the edge that up to 10,000 characters stay covered after any move. Stored tilings are smaller, so they stop with an error when a message would not fit.</p>
     </div>
     <div>
       <h3>Do not use this for real secrets</h3>
@@ -217,11 +229,12 @@ const hex = byte => byte.toString(16).toUpperCase().padStart(2, "0");
 const toHex = bytes => bytes.map(hex).join(" ");
 const printable = text => text.replace(/[\x00-\x1f\x7f-\x9f]/g, "·");
 const MAX_SHOWN = 80;
+const MAX_DRAWN = 300;
 
 const palette = {};
 function readPalette() {
   const style = getComputedStyle(document.documentElement);
-  for (const name of ["surface", "ink", "muted", "tile", "tile-edge", "one", "zero", "move", "move-soft"]) palette[name] = style.getPropertyValue("--" + name).trim();
+  for (const name of ["surface", "ink", "muted", "tile", "tile-edge", "hat-edge", "one", "zero", "move", "move-soft"]) palette[name] = style.getPropertyValue("--" + name).trim();
 }
 
 function addKite(path, [x, y, z]) {
@@ -233,48 +246,67 @@ function hatPath(hat, keep = () => true) {
   hat.filter(keep).forEach(kite => addKite(path, kite));
   return path;
 }
+// A hat's border is made of the kite edges that no other kite in the same hat shares.
+function addBorder(path, hat) {
+  const edges = new Map();
+  for (const [x, y, z] of hat) {
+    const points = THT.kitePolygon(x, y, z);
+    points.forEach((a, i) => {
+      const b = points[(i + 1) % points.length];
+      const id = [a, b].map(([px, py]) => `${px.toFixed(4)},${py.toFixed(4)}`).sort().join(";");
+      edges.set(id, edges.has(id) ? null : [a, b]);
+    });
+  }
+  for (const edge of edges.values()) {
+    if (!edge) continue;
+    path.moveTo(...edge[0]);
+    path.lineTo(...edge[1]);
+  }
+  return path;
+}
 
 // Builds the drawing data for a run: only hats near the action, to keep kites large enough to see.
 function buildScene(run) {
   const isOne = kite => run.oneKites.has(THT.kiteId(...kite));
   const distance = hat => Math.hypot(...THT.hatCenter(hat));
-  const ordered = run.tessellation.ordered, movedOrdered = run.moved.ordered;
-  const writeHats = ordered.slice(0, run.afterKey.length);
-  const readHats = movedOrdered.slice(0, run.cipher.length);
+  const writeHats = run.tessellation.orderedHats(Math.min(run.afterKey.length, MAX_DRAWN));
+  const readHats = run.moved.orderedHats(Math.min(run.cipher.length, MAX_DRAWN));
   let extent = 3;
   for (const hat of [...writeHats, ...readHats]) extent = Math.max(extent, distance(hat) + 1.6);
-  const near = run.tessellation.hats.filter((hat, i) => distance(hat) < extent + 2 || distance(run.moved.hats[i]) < extent + 2);
+  const near = run.tessellation.hatsNear(run.moved, extent + 2);
   const tiling = new Path2D();
   near.forEach(hat => hat.forEach(kite => addKite(tiling, kite)));
+  const hatBorders = new Path2D();
+  near.forEach(hat => addBorder(hatBorders, hat));
   const zerosPath = new Path2D();
   const onesPath = new Path2D();
   writeHats.forEach(hat => hat.forEach(kite => addKite(isOne(kite) ? onesPath : zerosPath, kite)));
   return {
-    extent, tiling, zerosPath, onesPath,
-    write: writeHats.map(hat => ({ outline: hatPath(hat), ones: hatPath(hat, isOne), zeros: hatPath(hat, kite => !isOne(kite)) })),
-    read: readHats.map(hat => ({ outline: hatPath(hat), ones: hatPath(hat, isOne) })),
-    allOnes: (() => { const path = new Path2D(); [...run.tessellation.hats, ...run.moved.hats].forEach(hat => hat.forEach(kite => { if (isOne(kite)) addKite(path, kite); })); return path; })(),
+    extent, tiling, hatBorders, zerosPath, onesPath,
+    write: writeHats.map(hat => ({ area: hatPath(hat), border: addBorder(new Path2D(), hat), ones: hatPath(hat, isOne), zeros: hatPath(hat, kite => !isOne(kite)) })),
+    read: readHats.map(hat => ({ area: hatPath(hat), border: addBorder(new Path2D(), hat), ones: hatPath(hat, isOne) })),
+    allOnes: (() => { const path = new Path2D(); const seen = new Set(); [...writeHats, ...readHats].forEach(hat => hat.forEach(kite => { const id = THT.kiteId(...kite); if (isOne(kite) && !seen.has(id)) { seen.add(id); addKite(path, kite); } })); return path; })(),
   };
 }
 
 const moveLine = run => `shift (${run.shift[0]}, ${run.shift[1]}), rotate ${run.rotation}°`;
-const tilingName = run => run.source === "generated" ? "a tiling generated from the whole key" : `stored tiling ${run.tessellationIndex} of the 5 (numbered 0 to 4)`;
+const tilingName = run => run.source === "generated" ? "a tiling generated from the SHA-256 hash of the whole key" : `stored tiling ${run.tessellationIndex} of the 5 (numbered 0 to 4)`;
 
 const ENCRYPT_STEPS = [
   { title: "Start with your message", ms: 2200, text: r => `"${printable(r.message).slice(0, 60)}" becomes ${r.messageBytes.length} bytes, one per character.`, rows: r => [["Message", r.messageBytes]], draw: drawEmpty },
   { title: "Mask with 11110000", ms: 2200, text: () => "Every byte is XORed with one fixed byte, which flips its first four bits.", rows: r => [["After the mask", r.afterMask]], draw: drawEmpty },
   { title: "Mix in your key", ms: 2600, text: r => `Each byte is XORed with your key, which repeats every ${r.keyBytes.length} characters. The last byte skips this step.`, rows: r => [["Key, repeated", r.afterKey.map((_, i) => r.keyBytes[i % r.keyBytes.length])], ["After the key", r.afterKey]], draw: drawEmpty },
-  { title: "Choose the tiling and the move", ms: 3800, text: r => `Your key selects ${tilingName(r)}. Your data has ${r.ones} ones, and combining that count with the key gives the move: ${moveLine(r)}.`, rows: r => [["Key combined into one byte", [r.combined]], [`Count of 1s (${r.ones}), scrambled`, [r.scrambled]], ["Key basis", [r.basis]]], draw: drawEmpty },
+  { title: "Choose the tiling and the move", ms: 3800, text: r => `Your key alone selects ${tilingName(r)}. Your data has ${r.ones} ones. That count, scrambled and XORed with the key folded into one byte, gives the key basis, which sets the move: ${moveLine(r)}. The animated explainer splits this into five smaller steps.`, rows: r => [["Folded key", [r.combined]], [`Count of 1s (${r.ones}), scrambled`, [r.scrambled]], ["Key basis", [r.basis]]], draw: drawEmpty },
   { title: "Write bits onto the hats", ms: 0, perByte: 240, text: () => "Each hat has 8 kites, so each hat stores one byte. Hats fill from the center outward.", rows: r => [["Bytes being written", r.afterKey]], cursor: "write", draw: drawWrite },
   { title: "Move the tiling", ms: 4400, text: r => `The bits stay where they are. A copy of the tiling applies the move: ${moveLine(r)}.`, rows: r => [["Key basis", [r.basis]]], draw: drawMove },
   { title: "Read through the moved hats", ms: 0, perByte: 200, text: () => "The moved hats are read from the center outward. Their kites cut across the original hats, so the bytes come out scrambled.", rows: r => [["Ciphertext", r.cipher, true]], cursor: "read", draw: drawRead },
   { title: "Ciphertext ready", ms: 2600, text: r => `The ${r.messageBytes.length} byte message became ${r.cipher.length} bytes. Zero bytes appear where a moved hat holds no 1s. Now try decrypting it.`, rows: r => [["Ciphertext", r.cipher, true]], draw: drawFinished },
 ];
 const DECRYPT_STEPS = [
-  { title: "Rebuild the move", ms: 3400, text: r => `The ciphertext has ${r.ones} ones. Combined with this key, that gives ${tilingName(r)} and the move: ${moveLine(r)}. A wrong key gives a different result here.`, rows: r => [["Ciphertext", r.cipher, true], ["Key basis", [r.basis]]], draw: drawEmpty },
+  { title: "Rebuild the move", ms: 3400, text: r => `This key alone gives ${tilingName(r)} again. Moving the tiling never changed how many 1s there are, so the ciphertext still has ${r.ones}. With the key, that count gives the same key basis and the same move: ${moveLine(r)}. A wrong key gives a different tiling or move here.`, rows: r => [["Ciphertext", r.cipher, true], ["Key basis", [r.basis]]], draw: drawEmpty },
   { title: "Write into the moved hats", ms: 0, perByte: 200, text: () => "The ciphertext goes into the moved hats in the order it was read out.", rows: r => [["Ciphertext", r.cipher, true]], cursor: "read", draw: drawReadBack },
   { title: "Read the original hats", ms: 0, perByte: 240, text: () => "The original hats are read from the center outward, which recovers the scrambled data from before the move.", rows: r => [["Bytes recovered", r.afterKey]], cursor: "write", draw: drawWriteBack },
-  { title: "Remove the key and the mask", ms: 3000, text: r => `XORing with the key and the mask again gives: "${printable(r.text).slice(0, 80)}"`, rows: r => [["After the key", r.afterMask], ["Decrypted bytes", r.plain]], draw: drawWriteBack, finished: true },
+  { title: "Remove the key and the mask", ms: 3000, text: r => `XORing with the key and the mask again gives: "${printable(r.text).slice(0, 80)}". The last byte skipped the key during encryption, so only the mask is removed from it.`, rows: r => [["After the key", r.afterMask], ["Decrypted bytes", r.plain]], draw: drawWriteBack, finished: true },
 ];
 
 let run = null, scene = null, steps = [], total = 1, position = 0, playing = false, lastTime = 0, shown = -1, shownCount = -1, scale = 1;
@@ -324,19 +356,27 @@ function background() {
   camera();
   ctx.fillStyle = palette.tile;
   ctx.fill(scene.tiling);
+  gridLines();
+}
+// Thin kite edges, then a darker border around every hat. Drawn again after bits are filled in.
+function gridLines() {
+  ctx.lineCap = "round";
   ctx.strokeStyle = palette["tile-edge"];
   ctx.lineWidth = 0.7 / scale;
   ctx.stroke(scene.tiling);
+  ctx.strokeStyle = palette["hat-edge"];
+  ctx.lineWidth = 1.5 / scale;
+  ctx.stroke(scene.hatBorders);
 }
 function fillPath(path, color) {
   ctx.fillStyle = color;
   ctx.fill(path);
 }
-function outline(path, color, width, area) {
-  if (area) fillPath(path, palette["move-soft"]);
+function outline(hat, color, width, area) {
+  if (area) fillPath(hat.area, palette["move-soft"]);
   ctx.strokeStyle = color;
   ctx.lineWidth = width / scale;
-  ctx.stroke(path);
+  ctx.stroke(hat.border);
 }
 function movedTiling(t, alpha) {
   const shiftPart = ease(clamp(t / 0.5)), turnPart = ease(clamp((t - 0.5) / 0.5));
@@ -347,13 +387,16 @@ function movedTiling(t, alpha) {
   ctx.translate(dx, dy);
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = palette.move;
-  ctx.lineWidth = 0.9 / scale;
+  ctx.lineWidth = 0.5 / scale;
   ctx.stroke(scene.tiling);
+  ctx.lineWidth = 1.5 / scale;
+  ctx.stroke(scene.hatBorders);
   ctx.restore();
 }
 function written() {
   fillPath(scene.zerosPath, palette.zero);
   fillPath(scene.onesPath, palette.one);
+  gridLines();
 }
 
 function drawEmpty() { background(); }
@@ -361,7 +404,8 @@ function drawWrite(t) {
   background();
   const count = Math.ceil(t * scene.write.length);
   scene.write.slice(0, count).forEach(hat => { fillPath(hat.zeros, palette.zero); fillPath(hat.ones, palette.one); });
-  if (count) outline(scene.write[count - 1].outline, palette.ink, 2.5);
+  gridLines();
+  if (count) outline(scene.write[count - 1], palette.ink, 2.5);
 }
 function drawMove(t) {
   background();
@@ -373,28 +417,31 @@ function drawRead(t) {
   written();
   movedTiling(1, 0.3);
   const count = Math.ceil(t * scene.read.length);
-  scene.read.slice(0, Math.max(0, count - 1)).forEach(hat => outline(hat.outline, palette.move, 1.1));
-  if (count) outline(scene.read[count - 1].outline, palette.move, 3, true);
+  scene.read.slice(0, Math.max(0, count - 1)).forEach(hat => outline(hat, palette.move, 2));
+  if (count) outline(scene.read[count - 1], palette.move, 3, true);
 }
 function drawFinished() {
   background();
   written();
   movedTiling(1, 0.3);
-  scene.read.forEach(hat => outline(hat.outline, palette.move, 1.1));
+  scene.read.forEach(hat => outline(hat, palette.move, 2));
 }
 function drawReadBack(t) {
   background();
   movedTiling(1, 0.3);
   const count = Math.ceil(t * scene.read.length);
-  scene.read.slice(0, count).forEach(hat => { fillPath(hat.ones, palette.one); outline(hat.outline, palette.move, 1.1); });
-  if (count) outline(scene.read[count - 1].outline, palette.move, 3, true);
+  scene.read.slice(0, count).forEach(hat => fillPath(hat.ones, palette.one));
+  gridLines();
+  scene.read.slice(0, count).forEach(hat => outline(hat, palette.move, 2));
+  if (count) outline(scene.read[count - 1], palette.move, 3, true);
 }
 function drawWriteBack(t, step) {
   background();
   fillPath(scene.allOnes, palette.one);
+  gridLines();
   const count = step.finished ? scene.write.length : Math.ceil(t * scene.write.length);
-  scene.write.slice(0, count).forEach(hat => outline(hat.outline, palette.ink, 1.3));
-  if (count && !step.finished) outline(scene.write[count - 1].outline, palette.ink, 3);
+  scene.write.slice(0, count).forEach(hat => outline(hat, palette.ink, 2));
+  if (count && !step.finished) outline(scene.write[count - 1], palette.ink, 3);
 }
 
 function byteRow(label, bytes, useHex, active) {
@@ -492,7 +539,8 @@ const randomIndex = limit => crypto.getRandomValues(new Uint32Array(1))[0] % lim
 
 function updateCount() {
   const length = $("message").value.length;
-  $("messageCount").textContent = `${length} character${length === 1 ? "" : "s"}. Very long messages fit only some keys.`;
+  const limit = $("source").value === "generated" ? "of 10,000 characters." : "characters. Stored tilings always fit 143, and up to 511 for some keys.";
+  $("messageCount").textContent = `${length.toLocaleString()} ${limit}${length > MAX_DRAWN ? ` The tiling view shows the first ${MAX_DRAWN} bytes.` : ""}`;
 }
 
 function runEncrypt() {
@@ -508,7 +556,7 @@ function runEncrypt() {
     $("factMove").textContent = `(${result.shift[0]}, ${result.shift[1]}) ${result.rotation}°`;
     $("factSize").textContent = `${result.cipher.length} bytes`;
     $("factOnes").textContent = result.ones;
-    $("factSafe").textContent = `${result.capacity} characters`;
+    $("factSafe").textContent = `${result.capacity.toLocaleString()} characters`;
     $("facts").hidden = false;
     show(result);
     return result;
@@ -547,6 +595,7 @@ function sensitivity(changeKey) {
 $("encryptForm").addEventListener("submit", event => { event.preventDefault(); runEncrypt(); });
 $("decryptForm").addEventListener("submit", event => { event.preventDefault(); runDecrypt(); });
 $("message").addEventListener("input", updateCount);
+$("source").addEventListener("change", updateCount);
 $("randomKey").addEventListener("click", () => {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   $("key").value = Array.from(crypto.getRandomValues(new Uint32Array(16)), value => alphabet[value % alphabet.length]).join("");
@@ -568,8 +617,6 @@ $("prev").addEventListener("click", () => goTo(locate(position).index - 1));
 $("next").addEventListener("click", () => goTo(locate(position).index + 1));
 $("timeline").addEventListener("input", event => { setPlaying(false); position = event.target.value / 1000 * total; render(); });
 function redraw() { readPalette(); shown = -1; render(); }
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
-new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
 readPalette();
 updateCount();

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hat Tiling Cipher</title>
+<meta name="description" content="THT, a thesis cipher that hides message bits on a hat monotile tiling. Plain-language overview, process flow and interactive tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Black and white, like a printed paper. */
+:root {
+  --bg: #ffffff; --ink: #000000; --muted: #4d4d4d; --line: #000000; --soft: #f0f0f0; --mid: #8c8c8c;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+}
+.site-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); font-size: .95rem; }
+.site-nav .site-name { font-weight: 700; margin-right: auto; }
+.site-nav a { color: var(--ink); text-decoration: none; }
+.site-nav a:hover { text-decoration: underline; }
+.site-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); }
+.page { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 40px; }
+h1 { font: 700 clamp(2rem, 5vw, 3rem)/1.1 var(--body); margin: 0; text-wrap: balance; }
+h2 { font: 700 1.5rem/1.2 var(--body); margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 600 1.1rem/1.3 var(--body); margin: 0 0 6px; }
+p { margin: 0 0 10px; max-width: 68ch; }
+code, .fn { font: 400 .82em var(--mono); }
+.lede { font-size: 1.15rem; color: var(--muted); margin-top: 10px; }
+.thesis-cite { font-size: .97rem; margin-top: 4px; }
+.thesis-cite a { color: var(--ink); }
+.warning { border-left: 3px solid var(--ink); padding: 4px 0 4px 14px; font-style: italic; }
+
+.idea { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px 32px; counter-reset: idea; }
+.idea div::before { counter-increment: idea; content: counter(idea); display: block; font: 700 1.6rem/1 var(--body); margin-bottom: 6px; }
+
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.tool { display: grid; gap: 6px; align-content: start; border: 1px solid var(--line); padding: 16px; color: var(--ink); text-decoration: none; }
+.tool:hover, .tool:focus-visible { background: var(--soft); outline: none; }
+.tool h3 { text-decoration: underline; text-underline-offset: 4px; }
+.tool p { color: var(--muted); margin: 0; font-size: .97rem; }
+
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
+.flow li { position: relative; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0 10px; padding-bottom: 22px; }
+.flow li::before { counter-increment: step; content: counter(step); width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border: 1.5px solid var(--ink); background: var(--bg); font-weight: 700; z-index: 1; }
+.flow li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.1rem - 0.75px); top: 2.2rem; bottom: 0; border-left: 1.5px solid var(--ink); }
+.flow li.end::before { background: var(--ink); color: var(--bg); }
+.flow b { display: block; }
+.flow span { color: var(--muted); font-size: .95rem; }
+.flow .fn { display: block; color: var(--muted); margin-top: 2px; }
+.flow .side { grid-column: 2; margin-top: 6px; border: 1px dashed var(--mid); padding: 6px 10px; font-size: .9rem; color: var(--muted); background: var(--soft); }
+.flow-title { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 14px; }
+.flow-title h3 { margin: 0; }
+.flow-title small { color: var(--muted); }
+
+.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 32px; margin: 0; }
+.glossary div { padding: 10px 0; border-top: 1px solid var(--soft); }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 2px 0 0; color: var(--muted); font-size: .97rem; }
+
+figure { margin: 0; }
+.tilefig { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.tilefig svg { width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: .95rem; }
+@media (max-width: 640px) { .tilefig { grid-template-columns: minmax(0, 1fr); } .tilefig svg { max-width: 240px; } }
+.thesis-ref { padding-left: 12px; border-left: 3px solid var(--ink); }
+.thesis-ref a { color: var(--ink); }
+.refs { margin: 0; padding-left: 2.4em; font-size: .93rem; color: var(--muted); }
+.refs li { margin-bottom: 8px; padding-left: 4px; }
+.refs li::marker { content: "[" counter(list-item) "]  "; color: var(--ink); }
+.refs a, .cite { color: var(--ink); }
+.cite { text-decoration: none; font-size: .85em; }
+.cite:hover { text-decoration: underline; }
+.refs li:target { background: var(--soft, #f0f0f0); }
+footer { border-top: 1px solid var(--ink); padding-top: 12px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <nav class="site-nav" aria-label="Project pages">
+    <span class="site-name">THT: encryption with hat tilings</span>
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="app/hat_cipher_app.html">Cipher app</a>
+    <a href="animation/how_it_works.html">How the cipher works</a>
+    <a href="animation/how_tessellator_works.html">How the tiling grows</a>
+    <a href="docs/thesis.pdf">Thesis (PDF)</a>
+  </nav>
+
+  <header>
+    <h1>Hiding messages in a pattern that never repeats</h1>
+    <p class="lede">THT, the Tessellated Hat Transform, is a thesis cipher. It turns a message into 0s and 1s, writes them onto a floor of identical tiles, shifts and turns a copy of that floor, and reads the bits back through the copy. Only someone with the same key can undo the move.</p>
+    <p class="thesis-cite">From the thesis <a href="docs/thesis.pdf"><i>The Hat: Aperiodic Einstein Monotile as Basis for Cryptography</i></a> by J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025. This site shows the cipher as improved since then; see <a href="#references">what changed</a>.</p>
+    <p class="warning">This is a research prototype for a thesis. It has known weaknesses and should not be used to protect real data.</p>
+  </header>
+
+  <section aria-labelledby="idea">
+    <h2 id="idea">The idea in four steps</h2>
+    <div class="idea">
+      <div><h3>Text becomes bits</h3><p>A computer stores each character as a byte: 8 bits, each a 0 or a 1. "H" is 01001000.</p></div>
+      <div><h3>Bits go onto tiles</h3><p>The floor is covered with "hat" tiles. Each hat is made of 8 small pieces called kites, so one hat holds one byte, one bit per kite.</p></div>
+      <div><h3>The floor moves</h3><p>The key decides how far a copy of the floor shifts and how much it turns. The bits stay where they were.</p></div>
+      <div><h3>Bits are read back scrambled</h3><p>Each moved hat now covers kites from several original hats, so the bytes it reads are mixed up. That mixed-up output is the ciphertext.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="hat">
+    <h2 id="hat">Why the hat tile?</h2>
+    <figure class="tilefig">
+      <svg viewBox="-1.2 -2.6 7.4 5.4" role="img" aria-label="One hat tile divided into its 8 kites">
+        <g fill="#f0f0f0" stroke="#000" stroke-width="0.04" stroke-linejoin="round" id="hatfig"></g>
+      </svg>
+      <figcaption>
+        <p>The hat, found in 2023 <a class="cite" href="#ref-smith">[1]</a>, is the first single shape that can cover a flat surface with no gaps and no overlaps, yet never makes a repeating pattern. Patterns like this are called <i>aperiodic</i> <a class="cite" href="#ref-grunbaum">[4, 8]</a>.</p>
+        <p>Earlier aperiodic tilings needed several shapes: Berger's first set had 20,426 tiles <a class="cite" href="#ref-berger">[5]</a>, and Penrose brought it down to two <a class="cite" href="#ref-penrose">[6]</a>. Socolar and Taylor found a single tile, but it needs extra matching rules <a class="cite" href="#ref-socolar">[7]</a>. The hat needs none, though some of its copies are mirrored; its relative the Spectre avoids even that <a class="cite" href="#ref-spectre">[2]</a>. This project builds hat tilings with the substitution method from <a class="cite" href="#ref-smith">[1]</a>, using geometry ported from Kaplan's hatviz <a class="cite" href="#ref-hatviz">[3]</a>.</p>
+        <p>On a repeating pattern such as a chessboard, many different moves land on the same picture, so many keys would give the same result. On the hat tiling, no shift or turn lines the pattern back up with itself, so each move gives a different picture. The drawing shows one hat cut into its 8 kites; each kite holds one bit.</p>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="flow">
+    <h2 id="flow">The process, step by step</h2>
+    <p>Both sides share one secret key. Encryption and decryption run the same steps in reverse order. The code names under each step point to the Python functions that do the work.</p>
+    <div class="flows">
+      <div>
+        <div class="flow-title"><h3>Encryption</h3><small>message + key → ciphertext</small></div>
+        <ol class="flow">
+          <li><div><b>Turn the text into bytes</b><span>Each character becomes 8 bits.</span><code class="fn">string_to_binary</code></div></li>
+          <li><div><b>Mask the bytes</b><span>XOR every byte with 11110000, flipping its first 4 bits.</span><code class="fn">xor_bits(…, one_distributor)</code></div></li>
+          <li><div><b>Mix in the key</b><span>XOR each byte with the matching key byte. The key repeats if it is shorter. The last byte is skipped, so it can only become an all-zero byte, which would be trimmed away as padding, for one known character (ð), which is rejected.</span><code class="fn">xor_bits(…, key)</code></div></li>
+          <li><div><b>Pick the tiling</b><span>SHA-256 <a class="cite" href="#ref-fips">[10]</a> turns the key into a seed that chooses the tiling's center and rotation.</span><code class="fn">select_tessellation → generated_tessellation</code></div></li>
+          <li><div><b>Work out the move</b><span>Count the 1s and scramble the count. Fold the key into one byte. XOR the two to get the key basis, which sets the shift and the rotation.</span><code class="fn">calculate_diffusion, combine_key, key_basis_for, shift_for, rotation_for</code></div>
+            <div class="side">Moving tiles never changes how many 1s there are, so the receiver can redo this step from the ciphertext.</div></li>
+          <li><div><b>Write the bits onto the hats</b><span>One byte per hat, filling hats from the center outward.</span><code class="fn">Tessellation.write</code></div></li>
+          <li><div><b>Move a copy of the tiling</b><span>Shift it, then rotate it. The bits stay where they are.</span><code class="fn">Tessellation.moved</code></div></li>
+          <li><div><b>Read through the moved hats</b><span>One byte per moved hat, from the center outward. Stop once every 1 is found. Each output byte mixes bits from several input bytes, the diffusion Shannon described <a class="cite" href="#ref-shannon">[9]</a>.</span><code class="fn">moved(…).read</code></div></li>
+          <li class="end"><div><b>Trim and output</b><span>Drop trailing zero bytes. Check that no 1 was lost. The result is the ciphertext.</span><code class="fn">remove_trailing_zeros</code></div></li>
+        </ol>
+      </div>
+      <div>
+        <div class="flow-title"><h3>Decryption</h3><small>ciphertext + key → message</small></div>
+        <ol class="flow">
+          <li><div><b>Pick the same tiling</b><span>The same key gives the same SHA-256 seed, so the same tiling.</span><code class="fn">select_tessellation</code></div></li>
+          <li><div><b>Rebuild the same move</b><span>Count the 1s in the ciphertext. There are as many as before, so the key basis, shift and rotation come out the same.</span><code class="fn">key_basis_for</code></div></li>
+          <li><div><b>Write into the moved hats</b><span>Put the ciphertext back into the moved hats in the order it was read.</span><code class="fn">moved(…).write</code></div></li>
+          <li><div><b>Read the original hats</b><span>Every bit is back on its original kite, so this gives the data from before the move.</span><code class="fn">Tessellation.read</code></div></li>
+          <li><div><b>Remove the key</b><span>XOR with the key again. XOR undoes itself.</span><code class="fn">xor_bits(…, key)</code></div></li>
+          <li><div><b>Remove the mask</b><span>XOR with 11110000 again.</span><code class="fn">xor_bits(…, one_distributor)</code></div></li>
+          <li class="end"><div><b>Turn bytes back into text</b><span>The original message.</span><code class="fn">binary_to_string</code></div>
+            <div class="side">With a wrong key, the tiling or the move differs and the output is unreadable. The cipher cannot tell you the key was wrong.</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="try">
+    <h2 id="try">Try it</h2>
+    <div class="tools">
+      <a class="tool" href="app/hat_cipher_app.html"><h3>Cipher app</h3><p>Type a message and a key, encrypt, then decrypt. Each step is drawn on the tiling as it happens. Try a wrong key to see what fails.</p></a>
+      <a class="tool" href="animation/how_it_works.html"><h3>How the cipher works</h3><p>A 16-step animated walkthrough of encryption and decryption, with every value taken from the real Python code.</p></a>
+      <a class="tool" href="animation/how_tessellator_works.html"><h3>How the tiling grows</h3><p>Watch the hat tiling being built from four larger tile groups, level by level.</p></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="terms">
+    <h2 id="terms">Glossary</h2>
+    <dl class="glossary">
+      <div><dt>Bit</dt><dd>The smallest piece of data: a single 0 or 1.</dd></div>
+      <div><dt>Byte</dt><dd>A group of 8 bits, enough for one character. There are 256 possible bytes.</dd></div>
+      <div><dt>Hex</dt><dd>A short way to write a byte using two symbols from 0-9 and A-F. 01001000 is 48.</dd></div>
+      <div><dt>XOR</dt><dd>A rule for combining two bits: the result is 1 when they differ and 0 when they match. Doing the same XOR twice gives back the original, which is why decryption works.</dd></div>
+      <div><dt>Key</dt><dd>The secret text both sides share. The same key encrypts and decrypts, which makes THT a symmetric cipher.</dd></div>
+      <div><dt>Plaintext and ciphertext</dt><dd>The readable message, and the scrambled bytes encryption turns it into.</dd></div>
+      <div><dt>Mask</dt><dd>The fixed byte 11110000 that every message byte is XORed with first. In the code it is called <code>one_distributor</code>.</dd></div>
+      <div><dt>Tiling (tessellation)</dt><dd>A way of covering a flat surface with shapes, leaving no gaps and no overlaps. The two words mean the same here.</dd></div>
+      <div><dt>Hat (monotile)</dt><dd>The single tile shape this project uses. "Monotile" means one shape is enough to cover the whole surface.</dd></div>
+      <div><dt>Aperiodic</dt><dd>A pattern that never repeats, however far it extends. No shift of the whole hat tiling lines it up with itself.</dd></div>
+      <div><dt>Kite</dt><dd>One of the 8 small pieces each hat is made of. Each kite holds one bit.</dd></div>
+      <div><dt>Metatile (H, T, P, F)</dt><dd>Four larger groups of hats used to build the tiling level by level, each one made of smaller copies of the four <a class="cite" href="#ref-smith">[1]</a>.</dd></div>
+      <div><dt>Center outward</dt><dd>The order hats are written and read in: nearest the middle of the tiling first.</dd></div>
+      <div><dt>SHA-256</dt><dd>A standard function that turns any text into a fixed 256-bit fingerprint. A tiny change in the key gives a completely different fingerprint <a class="cite" href="#ref-fips">[10]</a>.</dd></div>
+      <div><dt>Key basis</dt><dd>One byte, made from the key and the count of 1s, that decides the shift and the rotation.</dd></div>
+      <div><dt>Scrambled count</dt><dd>The number of 1s in the data, passed through a fixed formula. In the code it is the output of <code>calculate_diffusion</code>.</dd></div>
+      <div><dt>Move</dt><dd>The shift and rotation applied to the copy of the tiling. It is what scrambles the bits.</dd></div>
+      <div><dt>Avalanche</dt><dd>How many output bits change when one input bit changes. Good ciphers change about half <a class="cite" href="#ref-webster">[11]</a>.</dd></div>
+      <div><dt>Uniformity</dt><dd>Whether every byte value appears equally often in the output, as it would in random data. It is checked with a chi-square test <a class="cite" href="#ref-nist">[12]</a>.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="references">
+    <h2 id="references">References</h2>
+    <h3>Cite this thesis</h3>
+    <p class="thesis-ref">J. M. D. Serencio, H. E. A. Cabrera, E. R. L. Panolino, V. B. E. Espina and J. C. N. Blas. <i>The Hat: Aperiodic Einstein Monotile as Basis for Cryptography.</i> Undergraduate thesis, BS Computer Science, College of Sciences, Palawan State University, May 2025. <a href="docs/thesis.pdf">PDF, public copy</a>. The public copy leaves out signed university forms, the authors' curricula vitae and the source code listings in Appendices A and B.</p>
+    <p>Since the thesis, the cipher was rebuilt: tilings are now generated from the key, a lost-bit check and a trailing-zero bug were fixed, and the results were remeasured. The project's CHANGES.md lists every change.</p>
+    <h3>Works cited</h3>
+    <p>Tilings [1-8], then cryptography and testing [9-12]. The ported hatviz code keeps its BSD licence, reproduced in <a href="licenses/hatviz.txt">licenses/hatviz.txt</a>.</p>
+    <ol class="refs">
+      <li id="ref-smith">D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "An aperiodic monotile." <i>Combinatorial Theory</i> 4(1), 2024. Preprint <a href="https://arxiv.org/abs/2303.10798">arXiv:2303.10798</a>, 2023. The hat, its proof of aperiodicity, and the H, T, P, F metatile substitution used here.</li>
+      <li id="ref-spectre">D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss. "A chiral aperiodic monotile." Preprint <a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>, 2023. The Spectre, a related tile that needs no mirrored copies.</li>
+      <li id="ref-hatviz">C. S. Kaplan. <i>hatviz</i>, software, 2023. <a href="https://github.com/isohedral/hatviz">github.com/isohedral/hatviz</a>. BSD 3-Clause licence. The hat geometry and substitution rule table in <code>tessellator.py</code> are ported from it.</li>
+      <li id="ref-grunbaum">B. Grünbaum and G. C. Shephard. <i>Tilings and Patterns.</i> W. H. Freeman, 1987. The standard reference on tilings.</li>
+      <li id="ref-berger">R. Berger. "The undecidability of the domino problem." <i>Memoirs of the American Mathematical Society</i> 66, 1966. The first aperiodic set, with 20,426 tiles.</li>
+      <li id="ref-penrose">R. Penrose. "The role of aesthetics in pure and applied mathematical research." <i>Bulletin of the Institute of Mathematics and its Applications</i> 10, 1974. Penrose tilings, an aperiodic set of two tiles.</li>
+      <li id="ref-socolar">J. E. S. Socolar and J. M. Taylor. "An aperiodic hexagonal tile." <i>Journal of Combinatorial Theory, Series A</i> 118(8), 2011. A single aperiodic tile that needs extra matching rules, unlike the hat.</li>
+      <li id="ref-baake">M. Baake and U. Grimm. <i>Aperiodic Order, Volume 1: A Mathematical Invitation.</i> Cambridge University Press, 2013. Background on aperiodic tilings and substitution.</li>
+      <li id="ref-shannon">C. E. Shannon. "Communication theory of secrecy systems." <i>Bell System Technical Journal</i> 28(4), 1949. <a href="https://doi.org/10.1002/j.1538-7305.1949.tb00928.x">doi:10.1002/j.1538-7305.1949.tb00928.x</a>. The ideas of confusion and diffusion that the moved tiling aims at.</li>
+      <li id="ref-fips">National Institute of Standards and Technology. <i>Secure Hash Standard (SHS)</i>, FIPS PUB 180-4, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4">doi:10.6028/NIST.FIPS.180-4</a>. Defines SHA-256, used to turn the key into a seed.</li>
+      <li id="ref-webster">A. F. Webster and S. E. Tavares. "On the design of S-boxes." <i>Advances in Cryptology, CRYPTO '85</i>, Lecture Notes in Computer Science 218, Springer, 1986. The strict avalanche criterion behind the avalanche measure.</li>
+      <li id="ref-nist">A. Rukhin et al. <i>A Statistical Test Suite for Random and Pseudorandom Number Generators for Cryptographic Applications</i>, NIST SP 800-22 Rev. 1a, 2010. <a href="https://doi.org/10.6028/NIST.SP.800-22r1a">doi:10.6028/NIST.SP.800-22r1a</a>. Background for the uniformity tests.</li>
+    </ol>
+  </section>
+
+  <footer>THT thesis project. Every page runs entirely in your browser and works offline.</footer>
+</main>
+<script>
+// Draws one hat from the same kite coordinates the cipher uses.
+const SQ3 = Math.sqrt(3);
+const HAT = [[0, 0, 1], [0, 0, 2], [0, 1, 0], [0, 1, 5], [1, 0, 2], [1, 0, 3], [1, 0, 4], [1, 0, 5]];
+function kitePolygon([x, y, z]) {
+  const cx = x, cy = x * SQ3 / 3 + y * 2 * SQ3 / 3;
+  const l0 = SQ3 / 6, l1 = 1 / 3, l2 = 0.5, l3 = SQ3 / 3, l4 = 2 / 3;
+  const p = [[cx, cy], [cx + l4, cy], [cx + l2, cy + l0], [cx + l1, cy + l3], [cx, cy + l3], [cx - l1, cy + l3],
+    [cx - l2, cy + l0], [cx - l4, cy], [cx - l2, cy - l0], [cx - l1, cy - l3], [cx, cy - l3], [cx + l1, cy - l3], [cx + l2, cy - l0]];
+  return [[0, 12, 1, 2], [0, 2, 3, 4], [0, 4, 5, 6], [0, 6, 7, 8], [0, 8, 9, 10], [0, 10, 11, 12]][z].map(i => p[i]);
+}
+const group = document.getElementById("hatfig");
+const kites = HAT.map(kitePolygon);
+const xs = kites.flat().map(p => p[0]), ys = kites.flat().map(p => p[1]);
+const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+group.ownerSVGElement.setAttribute("viewBox", `${minX - 0.1} ${-maxY - 0.1} ${maxX - minX + 0.2} ${maxY - minY + 0.2}`);
+kites.forEach(points => {
+  const polygon = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+  polygon.setAttribute("points", points.map(([x, y]) => `${x},${-y}`).join(" "));
+  group.append(polygon);
+});
+// The hat's border is made of the kite edges that no other kite shares.
+const edges = new Map();
+kites.forEach(points => points.forEach((start, i) => {
+  const end = points[(i + 1) % points.length];
+  const id = [start, end].map(([x, y]) => `${x.toFixed(4)},${y.toFixed(4)}`).sort().join(";");
+  edges.set(id, edges.has(id) ? null : [start, end]);
+}));
+const border = document.createElementNS("http://www.w3.org/2000/svg", "path");
+border.setAttribute("d", [...edges.values()].filter(Boolean).map(([[x1, y1], [x2, y2]]) => `M${x1},${-y1}L${x2},${-y2}`).join(""));
+border.setAttribute("fill", "none");
+border.setAttribute("stroke-width", "0.08");
+border.setAttribute("stroke-linecap", "round");
+group.append(border);
+</script>
+</body>
+</html>

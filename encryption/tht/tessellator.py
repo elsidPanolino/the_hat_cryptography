@@ -16,7 +16,9 @@ from tht.kite import Kite
 SQ3 = math.sqrt(3)
 HR3 = SQ3 / 2
 IDENTITY = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0)
-DEFAULT_LEVEL = 5
+DEFAULT_LEVEL = 6
+# Every key's tiling reaches at least this many hats from its center, even after a key move.
+MAX_MESSAGE_BYTES = 10000
 HAT_AREA = 8 * SQ3 / 9
 # The largest key move shifts a tiling by 6 hexagons, about 7 units.
 MOVE_MARGIN = 10
@@ -303,7 +305,7 @@ def recenter(hats, anchor, turns):
 
 
 @lru_cache(maxsize=8)
-def interior_hats(level, hat_count):
+def interior_hats(level=DEFAULT_LEVEL, hat_count=MAX_MESSAGE_BYTES):
     """Returns the hats far enough from the tiling's edge for a full patch to stay inside, even after a key move."""
     full = generate_full(level)
     cells, kites_in_cell = np.unique(full[..., :2].reshape(-1, 2), axis=0, return_counts=True)
@@ -317,11 +319,19 @@ def interior_hats(level, hat_count):
     return interior.tolist()
 
 
-def generate(seed, hat_count=575, level=DEFAULT_LEVEL):
-    """Builds a patch of hat_count hats around a hat chosen by seed. The same seed gives the same patch."""
-    rng = random.Random(seed)
-    full = generate_full(level)
-    hats = recenter(full, int(rng.choice(interior_hats(level, hat_count))), rng.randrange(6))
+def center_outward(hats):
+    """Returns hat indexes from nearest the origin to farthest."""
     # Rounding keeps tied distances in the same order in the browser app.
-    nearest = np.argsort(np.round(np.hypot(*hat_centers(hats).T), 6), kind="stable")[:hat_count]
-    return [[tuple(kite) for kite in hat] for hat in hats[nearest].tolist()]
+    return np.argsort(np.round(np.hypot(*hat_centers(hats).T), 6), kind="stable")
+
+
+def generate_tiling(seed, level=DEFAULT_LEVEL):
+    """Returns the whole tiling centered on a hat chosen by seed. The same seed gives the same tiling."""
+    rng = random.Random(seed)
+    return recenter(generate_full(level), int(rng.choice(interior_hats(level))), rng.randrange(6))
+
+
+def generate(seed, hat_count=575, level=DEFAULT_LEVEL):
+    """Returns the hat_count hats nearest the center of the tiling chosen by seed."""
+    hats = generate_tiling(seed, level)
+    return [[tuple(kite) for kite in hat] for hat in hats[center_outward(hats)[:hat_count]].tolist()]

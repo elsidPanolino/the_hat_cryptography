@@ -220,6 +220,107 @@ const THT = (() => {
       const index = this.ordered.findIndex(hat => hat.some(([x, y, z]) => !covered.has(kiteId(x, y, z))));
       return index < 0 ? this.ordered.length : index;
     }
+
+    orderedHats(count) {
+      return this.ordered.slice(0, count);
+    }
+
+    hatsNear(moved, limit) {
+      return this.hats.filter((hat, i) => Math.hypot(...hatCenter(hat)) < limit || Math.hypot(...hatCenter(moved.hats[i])) < limit);
+    }
+  }
+
+  // A whole generated tiling, held in typed arrays. It stores only as much of a message as it needs.
+  class OpenTessellation {
+    constructor(xs, ys, zs) {
+      this.xs = xs;
+      this.ys = ys;
+      this.zs = zs;
+      this.count = xs.length / 8;
+      this.movedCache = new Map();
+    }
+
+    get distances() {
+      if (!this.distance) {
+        this.distance = new Float64Array(this.count);
+        for (let hat = 0; hat < this.count; hat++) {
+          let cx = 0, cy = 0;
+          for (let kite = hat * 8; kite < hat * 8 + 8; kite++) {
+            const offset = KITE_OFFSETS[this.zs[kite]];
+            cx += this.xs[kite] + offset[0];
+            cy += this.xs[kite] / SQ3 + this.ys[kite] * 2 / SQ3 + offset[1];
+          }
+          this.distance[hat] = Math.round(Math.hypot(cx / 8, cy / 8) * 1e6);
+        }
+      }
+      return this.distance;
+    }
+
+    get order() {
+      if (!this.sorted) {
+        const distances = this.distances;
+        this.sorted = Uint32Array.from({ length: this.count }, (_, i) => i).sort((a, b) => distances[a] - distances[b] || a - b);
+      }
+      return this.sorted;
+    }
+
+    hat(index) {
+      return Array.from({ length: 8 }, (_, kite) => [this.xs[index * 8 + kite], this.ys[index * 8 + kite], this.zs[index * 8 + kite]]);
+    }
+
+    orderedHats(count) {
+      return Array.from(this.order.subarray(0, count), index => this.hat(index));
+    }
+
+    moved(basis) {
+      if (!this.movedCache.has(basis)) {
+        const [dx, dy] = shiftFor(basis);
+        const index = rotationFor(basis);
+        const length = this.xs.length;
+        const xs = new Int32Array(length), ys = new Int32Array(length), zs = new Int32Array(length);
+        for (let i = 0; i < length; i++) {
+          [xs[i], ys[i], zs[i]] = rotateKite(this.xs[i] + dx, this.ys[i] + dy, this.zs[i], index);
+        }
+        this.movedCache.set(basis, new OpenTessellation(xs, ys, zs));
+      }
+      return this.movedCache.get(basis);
+    }
+
+    write(data) {
+      const ones = new Set();
+      const order = this.order;
+      for (let i = 0; i < Math.min(data.length, this.count); i++) {
+        for (let bit = 0; bit < 8; bit++) {
+          const kite = order[i] * 8 + bit;
+          if ((data[i] >> (7 - bit)) & 1) ones.add(kiteId(this.xs[kite], this.ys[kite], this.zs[kite]));
+        }
+      }
+      return ones;
+    }
+
+    read(ones) {
+      const data = [];
+      const order = this.order;
+      let found = 0;
+      for (let i = 0; i < this.count && found < ones.size; i++) {
+        let byte = 0;
+        for (let bit = 0; bit < 8; bit++) {
+          const kite = order[i] * 8 + bit;
+          const one = ones.has(kiteId(this.xs[kite], this.ys[kite], this.zs[kite])) ? 1 : 0;
+          byte = (byte << 1) | one;
+          found += one;
+        }
+        data.push(byte);
+      }
+      return data;
+    }
+
+    hatsNear(moved, limit) {
+      const hats = [];
+      const reach = Math.round(limit * 1e6);
+      for (let i = 0; i < this.count; i++) if (this.distances[i] < reach || moved.distances[i] < reach) hats.push(this.hat(i));
+      return hats;
+    }
   }
 
   function create(data) {
@@ -230,17 +331,22 @@ const THT = (() => {
     }
     const stored = data.tessellations.map(hats => new Tessellation(hats, positions));
     const generatedCache = new Map();
-    let fullHats = null;
+    let fullTiling = null;
 
-    function allHats() {
-      if (!fullHats) {
-        fullHats = [];
-        for (let i = 0; i < data.full.length; i += 3) {
-          const [x, y] = [data.full[i], data.full[i + 1]];
-          fullHats.push(data.shapes[data.full[i + 2]].map(([a, b, c]) => [x + a, y + b, c]));
+    function wholeTiling() {
+      if (!fullTiling) {
+        const size = data.full.length / 3 * 8;
+        const xs = new Int32Array(size), ys = new Int32Array(size), zs = new Int32Array(size);
+        for (let i = 0, kite = 0; i < data.full.length; i += 3) {
+          for (const [a, b, c] of data.shapes[data.full[i + 2]]) {
+            xs[kite] = data.full[i] + a;
+            ys[kite] = data.full[i + 1] + b;
+            zs[kite++] = c;
+          }
         }
+        fullTiling = { xs, ys, zs };
       }
-      return fullHats;
+      return fullTiling;
     }
 
     function generatedTessellation(key) {
@@ -248,20 +354,19 @@ const THT = (() => {
       const digest = sha256(new TextEncoder().encode(key)).reverse();
       while (digest.length > 1 && digest[digest.length - 1] === 0) digest.pop();
       const rng = new Mersenne(digest);
-      const anchor = allHats()[data.interior[rng.below(data.interior.length)]];
+      const full = wholeTiling();
+      const anchor = data.interior[rng.below(data.interior.length)];
       const turns = rng.below(6);
-      const [ax, ay] = anchor[0];
-      const hats = allHats().map((hat, index) => {
-        const kites = hat.map(([kx, ky, kz]) => {
-          let x = kx - ax, y = ky - ay;
-          for (let i = 0; i < turns; i++) [x, y] = [-y, x + y];
-          return [x, y, (kz + turns) % 6];
-        });
-        const [cx, cy] = hatCenter(kites);
-        return { kites, index, distance: Math.round(Math.hypot(cx, cy) * 1e6) };
-      });
-      hats.sort((a, b) => a.distance - b.distance || a.index - b.index);
-      const tessellation = new Tessellation(hats.slice(0, data.hatCount).map(hat => hat.kites), positions);
+      const ax = full.xs[anchor * 8], ay = full.ys[anchor * 8];
+      const length = full.xs.length;
+      const xs = new Int32Array(length), ys = new Int32Array(length), zs = new Int32Array(length);
+      for (let i = 0; i < length; i++) {
+        let x = full.xs[i] - ax, y = full.ys[i] - ay;
+        for (let turn = 0; turn < turns; turn++) [x, y] = [-y, x + y];
+        xs[i] = x; ys[i] = y; zs[i] = (full.zs[i] + turns) % 6;
+      }
+      const tessellation = new OpenTessellation(xs, ys, zs);
+      if (generatedCache.size >= 16) generatedCache.clear();
       generatedCache.set(key, tessellation);
       return tessellation;
     }
@@ -272,8 +377,9 @@ const THT = (() => {
       return { tessellation: stored[index], index };
     }
 
-    function validate(message, key) {
+    function validate(message, key, source) {
       if (!message || !key) throw new Error("Enter both a message and a key.");
+      if (source === "generated" && message.length > data.maxMessage) throw new Error(`Messages can be up to ${data.maxMessage.toLocaleString()} characters.`);
       if (textToBytes(message + key).some(code => code > 255)) throw new Error("Use only characters up to code 255. Emoji and most non-Latin letters are not supported.");
       if (textToBytes(message).at(-1) === MASK) throw new Error("A message cannot end with the character ð. Add another character after it.");
     }
@@ -285,7 +391,7 @@ const THT = (() => {
     }
 
     function encrypt(message, key, source = "generated") {
-      validate(message, key);
+      validate(message, key, source);
       const messageBytes = textToBytes(message);
       const keyBytes = textToBytes(key);
       const afterMask = messageBytes.map(byte => byte ^ MASK);
@@ -296,7 +402,7 @@ const THT = (() => {
       const oneKites = tessellation.write(afterKey);
       const read = moved.read(oneKites);
       const count = read.reduce((sum, byte) => sum + popcount(byte), 0);
-      const capacity = tessellation.coveredHats(moved);
+      const capacity = source === "generated" ? data.maxMessage : tessellation.coveredHats(moved);
       if (count !== details.ones) {
         throw new Error(`This message is too long for this key. Only the first ${capacity} characters are always safe with it. Try a shorter message or another key.`);
       }
@@ -314,7 +420,8 @@ const THT = (() => {
       const afterKey = trimZeros(tessellation.read(oneKites));
       if (!afterKey.length) throw new Error("This key could not recover any data from the ciphertext.");
       const afterMask = xorKey(afterKey, keyBytes);
-      const plain = trimZeros(afterMask.map(byte => byte ^ MASK));
+      // Padding was removed above. Trimming again would also drop a message's own trailing \x00 characters.
+      const plain = afterMask.map(byte => byte ^ MASK);
       return { kind: "decrypt", source, key, keyBytes, cipher, afterKey, afterMask, plain, text: String.fromCharCode(...plain), ...details, tessellation, moved, tessellationIndex: index, oneKites, shift: shiftFor(details.basis), rotation: (rotationFor(details.basis) + 1) * 60 };
     }
 

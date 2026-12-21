@@ -10,6 +10,7 @@
 | Removed unused `reverse_transform` and always-true checks | No |
 | Rewrote storage and reading around `Tessellation` | No, covered by `tests/fixtures/cipher_output.json` |
 | Generated tilings became the default. `source="stored"` keeps the old tilings | Yes, unless `stored` is passed |
+| `decrypt` no longer trims zero bytes after removing the mask, so messages ending in `\x00` decrypt fully. Found by `analysis/accuracy_test.py` | No, decryption only |
 
 `tests/fixtures/baseline.json` holds ciphertexts from before the fixes. `process_previous.py` keeps its original logic,
 and only its import paths changed.
@@ -18,11 +19,12 @@ and only its import paths changed.
 
 Fixing these would change the cipher design:
 
-- `reflect()` is a no-op and is no longer called, because its default argument matches no branch.
+- `reflect()` is a no-op and is no longer called, because its default argument matches no branch. No page shows a reflection step.
 - The last message byte skips the key XOR.
 - With `source="stored"`, the key collapses to one byte to pick a tiling.
 - The number of 1 bits is preserved, so it is visible in the ciphertext.
-- The default mode hashes the full key, but only about 6,200 distinct tilings exist at level 5.
+- The default mode hashes the full key, but only about 26,600 starting tilings exist at level 6 (4,439 centers × 6 turns).
+- The move comes from one byte, so there are only 256 moves.
 
 ## Data structures and algorithms
 

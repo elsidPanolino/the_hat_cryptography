@@ -8,7 +8,8 @@ import pytest
 from tht import process
 from tht import process_previous
 from tht.data import data_list
-from tht.tessellation import Tessellation
+from tht.tessellation import Tessellation, generated_tessellation
+from tht.tessellator import MAX_MESSAGE_BYTES
 from tht.utils import binary_to_string, byte_to_enhanced_int, calculate_diffusion, combine_key, string_to_binary, xor_bits
 
 ALPHABET = string.ascii_letters + string.digits
@@ -58,6 +59,12 @@ def test_message_bytes(message):
     assert round_trip(process, message, "cIaAVLfFcfFIQIzq") == message
 
 
+@pytest.mark.parametrize("source", ["generated", "stored"])
+@pytest.mark.parametrize("message", ["end\x00", "\x00", "two\x00\x00", "\x00\x00\x00"])
+def test_trailing_null_characters_survive(message, source):
+    assert binary_to_string(process.decrypt(process.encrypt(message, "key123", source), "key123", source)) == message
+
+
 @pytest.mark.parametrize("key", ["k", "ab", "\x00key", "a" * 64])
 def test_key_lengths(key):
     assert round_trip(process, "Hello World", key) == "Hello World"
@@ -74,20 +81,41 @@ def test_rejected_input(message, key):
         process.encrypt(message, key)
 
 
-def test_every_accepted_long_message_round_trips():
+def test_every_accepted_long_stored_message_round_trips():
     rng = random.Random(7)
     accepted = rejected = 0
     for length in (160, 230, 300, 400, 500, 600):
         for _ in range(15):
             message, key = text(rng, length), text(rng, 16)
             try:
-                ciphertext = process.encrypt(message, key)
+                ciphertext = process.encrypt(message, key, "stored")
             except ValueError:
                 rejected += 1
                 continue
             accepted += 1
-            assert binary_to_string(process.decrypt(ciphertext, key)) == message
+            assert binary_to_string(process.decrypt(ciphertext, key, "stored")) == message
     assert accepted and rejected
+
+
+@pytest.mark.parametrize("length", [600, 1000, 5000, MAX_MESSAGE_BYTES])
+def test_long_messages_round_trip(length):
+    rng = random.Random(length)
+    for _ in range(6):
+        message, key = text(rng, length), text(rng, 16)
+        assert round_trip(process, message, key) == message
+
+
+def test_messages_over_the_limit_are_rejected():
+    with pytest.raises(ValueError):
+        process.encrypt("x" * (MAX_MESSAGE_BYTES + 1), "key")
+
+
+def test_generated_tiling_covers_the_longest_message_after_any_extreme_move():
+    tiling = generated_tessellation(1)
+    message_kites = {kite for hat in tiling.ordered_hats(MAX_MESSAGE_BYTES) for kite in hat}
+    for basis in ("01010100", "11111100", "01011111", "11010111", "01110100", "11011111"):
+        covered = {tuple(kite) for kite in tiling.moved(basis).array.reshape(-1, 3).tolist()}
+        assert message_kites <= covered
 
 
 def test_143_bytes_fit_every_tessellation_and_move():

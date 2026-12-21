@@ -36,6 +36,10 @@ def test_patch_is_repeatable_and_depends_on_the_seed():
     assert tessellator.generate(5) != tessellator.generate(6)
 
 
+def test_longer_patches_extend_shorter_ones():
+    assert tessellator.generate(5, 2000)[:575] == tessellator.generate(5, 575)
+
+
 @pytest.mark.parametrize("seed", range(5))
 def test_patch_has_no_holes_near_the_center(seed):
     kites = {kite for hat in tessellator.generate(seed) for kite in hat}
