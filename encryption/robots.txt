@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elsidrickpanolino.github.io/the_hat_cryptography/sitemap.xml
