@@ -65,6 +65,11 @@ All commands, the folder layout and the references are in [`encryption/README.md
 | `encryption/` | The cipher, tiling generator, tests, analysis, browser app and animations. This folder is the website. |
 | `.github/workflows/pages.yml` | Publishes `encryption/` to GitHub Pages on every push to `main` |
 
+## Contact
+
+Questions or feedback: Elsid Rick Panolino, [elsidpanolino.com](https://elsidpanolino.com).
+You can also open an issue on this repository.
+
 ## Credits
 
 The hat geometry and substitution rules in `encryption/tht/tessellator.py` are ported from C. S. Kaplan's
