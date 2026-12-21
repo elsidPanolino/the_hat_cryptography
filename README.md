@@ -28,6 +28,13 @@ State University, May 2025.
 
 The code has been improved since the thesis was submitted. [`encryption/CHANGES.md`](encryption/CHANGES.md) lists what changed.
 
+## Built with Claude
+
+The original thesis code was written by the authors. In 2026 I rebuilt the project with the help of
+[Claude](https://claude.ai), Anthropic's AI assistant, using [Claude Code](https://claude.com/claude-code). Together we
+reviewed and fixed the cipher, corrected the metrics and tests, wrote the hat tiling generator, and built the browser
+app, the animations and this website.
+
 ## Quick start
 
 Requires Python 3.12 or later.
